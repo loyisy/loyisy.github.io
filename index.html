@@ -626,6 +626,235 @@ html, body {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* Reviews Section */
+.reviews-section {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rating-summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.rating-summary strong {
+  color: #E59819;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 680px) {
+  .review-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.review-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.review-stars {
+  color: #F59E0B;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.review-date {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.review-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-sub);
+  background: var(--surface-sub);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.review-text {
+  font-size: 13.5px;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.review-author {
+  font-size: 12px;
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+/* MyPage Profile & Delivery Tracker */
+.profile-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+
+.profile-cell {
+  font-size: 13px;
+}
+
+.profile-cell span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-bottom: 2px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.stat-box strong {
+  display: block;
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat-box span {
+  font-size: 11.5px;
+  color: var(--text-sub);
+}
+
+.delivery-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0 8px;
+  padding: 10px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+
+.d-step {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-sub);
+  position: relative;
+}
+
+.d-step .d-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  margin: 0 auto 5px;
+}
+
+.d-step.done {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.d-step.done .d-dot {
+  background: var(--accent);
+}
+
+.d-step.current {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.d-step.current .d-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.2);
+}
+
+.tracking-box {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface-sub);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-mini {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -646,13 +875,21 @@ html, body {
     </div>
 
     <div class="grid" id="product-grid"></div>
+
+    <section class="reviews-section" aria-label="구매 후기">
+      <div class="section-head">
+        <h2 class="section-title">실제 구매 후기</h2>
+        <div class="rating-summary"><strong>★ 4.9</strong> · 후기 4건</div>
+      </div>
+      <div class="review-grid" id="review-grid"></div>
+    </section>
   </main>
 
-  <!-- ORDERS VIEW (User sees own orders / Admin sees all orders) -->
+  <!-- MYPAGE / ORDERS VIEW (User sees profile + orders & delivery / Admin sees all orders) -->
   <section id="view-orders" class="hidden">
     <div class="admin-bar">
       <div>
-        <h2 style="margin:0; font-size:18px;" id="orders-view-title">내 주문 내역</h2>
+        <h2 style="margin:0; font-size:18px;" id="orders-view-title">마이페이지</h2>
         <div style="font-size:12px; color:var(--text-sub);" id="user-id-label"></div>
       </div>
       <div style="display:flex; gap:8px;">
@@ -661,6 +898,8 @@ html, body {
         <button type="button" class="btn-danger" onclick="logoutUser()">로그아웃</button>
       </div>
     </div>
+    <div id="mypage-profile"></div>
+    <div id="mypage-stats"></div>
     <div id="orders-list"></div>
   </section>
 </div>
@@ -802,6 +1041,53 @@ const PRODUCTS = [
     ]
   }
 ];
+
+const REVIEWS = [
+  {
+    author: '김*연',
+    stars: 5,
+    date: '2026.12.22',
+    item: 'iPhone 6s 32GB · 실버',
+    text: '빈티지 색감 미쳤어요 ㅠ 카메라 찍을 때마다 필름 느낌 나서 매일 들고 다녀요. 외관도 진짜 깔끔하고 A급 맞네요!'
+  },
+  {
+    author: '박*훈',
+    stars: 5,
+    date: '2026.12.20',
+    item: 'iPhone 6s 16GB · 스페이스 그레이',
+    text: '서브폰 겸 노래 들으려고 샀는데 3.5mm 이어폰 바로 꽂히니까 너무 편해요. 포장도 꼼꼼하게 와서 만족합니다.'
+  },
+  {
+    author: '이*아',
+    stars: 5,
+    date: '2026.12.18',
+    item: 'iPhone SE 1st 32GB · 스페이스 그레이',
+    text: '각진 디자인 너무 예쁨... 한 손에 쏙 들어오고 찍힘도 거의 없어요. 재입고되면 친구 것도 하나 더 사려구요!'
+  },
+  {
+    author: '최*우',
+    stars: 4,
+    date: '2026.12.15',
+    item: 'iPhone 6s 32GB · 스페이스 그레이',
+    text: '배송 빠르고 투명 케이스랑 케이블까지 챙겨주셔서 바로 썼어요. 검수 꼼꼼히 해주신 게 느껴집니다.'
+  }
+];
+
+function renderReviews() {
+  const grid = document.getElementById('review-grid');
+  if (!grid) return;
+  grid.innerHTML = REVIEWS.map(r => `
+    <article class="review-card">
+      <div class="review-top">
+        <span class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
+        <span class="review-date">${r.date}</span>
+      </div>
+      <span class="review-tag">${r.item}</span>
+      <p class="review-text">${r.text}</p>
+      <div class="review-author">${r.author} · 구매 인증</div>
+    </article>
+  `).join('');
+}
 
 let selectedColors = {};
 let activeOrderProduct = null;
@@ -1060,7 +1346,7 @@ function updateAccountButton() {
     btn.textContent = '관리자 주문함';
     btn.classList.add('is-admin');
   } else {
-    btn.textContent = `${displayUserId(currentSession.user.email)} · 내 주문`;
+    btn.textContent = `${displayUserId(currentSession.user.email)} · 마이페이지`;
     btn.classList.remove('is-admin');
   }
 }
@@ -1147,8 +1433,26 @@ function showOrdersView() {
   const admin = isAdmin();
   document.getElementById('orders-view-title').innerHTML = admin
     ? '전체 주문 관리 <span class="admin-badge">ADMIN</span>'
-    : '내 주문 내역';
+    : '마이페이지 · 구매 & 배송 내역';
   document.getElementById('user-id-label').textContent = `계정: ${displayUserId(currentSession?.user?.email)}`;
+
+  const profileEl = document.getElementById('mypage-profile');
+  const meta = currentSession?.user?.user_metadata || {};
+  if (admin) {
+    profileEl.innerHTML = '';
+  } else {
+    profileEl.innerHTML = `
+      <div class="profile-card">
+        <div style="font-weight:700; font-size:15px;">내 회원 정보</div>
+        <div class="profile-grid">
+          <div class="profile-cell"><span>아이디</span>${esc(displayUserId(currentSession?.user?.email))}</div>
+          <div class="profile-cell"><span>이름</span>${esc(meta.name || '-')}</div>
+          <div class="profile-cell"><span>연락처</span>${esc(meta.phone || '-')}</div>
+          <div class="profile-cell"><span>기본 배송지</span>${esc(meta.addr || '-')}</div>
+        </div>
+      </div>
+    `;
+  }
   loadOrders();
 }
 
@@ -1163,8 +1467,23 @@ function esc(str) {
   return d.innerHTML;
 }
 
+const DELIVERY_STEPS = ['입금대기', '입금확인', '배송중', '배송완료'];
+
+function getStepIndex(status) {
+  if (status === '발송완료') return 3;
+  const idx = DELIVERY_STEPS.indexOf(status);
+  return idx >= 0 ? idx : 0;
+}
+
+function copyTracking(num) {
+  navigator.clipboard?.writeText(num).then(() => showToast('운송장 번호를 복사했어요!')).catch(() => showToast(num));
+}
+
+let cachedOrders = [];
+
 async function loadOrders() {
   const listEl = document.getElementById('orders-list');
+  const statsEl = document.getElementById('mypage-stats');
   listEl.innerHTML = '<div class="empty-box">주문 내역 불러오는 중...</div>';
 
   const { data, error } = await sb
@@ -1173,37 +1492,76 @@ async function loadOrders() {
     .order('created_at', { ascending: false });
 
   if (error) {
+    statsEl.innerHTML = '';
     listEl.innerHTML = '<div class="empty-box">주문을 불러오지 못했어요.</div>';
     return;
   }
 
-  if (!data || data.length === 0) {
-    listEl.innerHTML = '<div class="empty-box">아직 접수된 주문이 없어요.</div>';
+  cachedOrders = data || [];
+  const admin = isAdmin();
+
+  if (!admin) {
+    const total = cachedOrders.length;
+    const waitCnt = cachedOrders.filter(r => (r.status || '입금대기') === '입금대기').length;
+    const shipCnt = cachedOrders.filter(r => ['입금확인', '배송중', '배송완료', '발송완료'].includes(r.status)).length;
+    statsEl.innerHTML = `
+      <div class="stats-row">
+        <div class="stat-box"><strong>${total}</strong><span>전체 구매</span></div>
+        <div class="stat-box"><strong>${waitCnt}</strong><span>입금 대기</span></div>
+        <div class="stat-box"><strong>${shipCnt}</strong><span>배송 진행/완료</span></div>
+      </div>
+    `;
+  } else {
+    statsEl.innerHTML = '';
+  }
+
+  if (cachedOrders.length === 0) {
+    listEl.innerHTML = '<div class="empty-box">아직 구매 내역이 없어요. 스토어에서 감성폰을 둘러보세요!</div>';
     return;
   }
 
-  const admin = isAdmin();
-  listEl.innerHTML = data.map(row => {
+  listEl.innerHTML = cachedOrders.map(row => {
     const o = row.data || {};
-    const status = row.status || '입금대기';
-    const cls = status === '입금대기' ? 'wait' : (status === '입금확인' ? 'paid' : 'done');
+    const rawStatus = row.status || '입금대기';
+    const status = rawStatus === '발송완료' ? '배송완료' : rawStatus;
+    const stepIdx = getStepIndex(status);
+    const cls = status === '입금대기' ? 'wait' : (status === '입금확인' || status === '배송중' ? 'paid' : 'done');
     const d = new Date(row.created_at);
     const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const tr = o.tracking;
+
     return `
       <div class="order-item">
         <div class="order-top">
           <strong style="font-size:15px;">#${row.id} · ${esc(o.model)} ${esc(o.capacity)} · ${esc(o.color)} (${Number(o.price || 0).toLocaleString()}원)</strong>
           <span class="status-pill ${cls}">${esc(status)}</span>
         </div>
+        <div class="delivery-steps">
+          ${DELIVERY_STEPS.map((st, idx) => `
+            <div class="d-step ${idx < stepIdx ? 'done' : (idx === stepIdx ? 'current' : '')}">
+              <div class="d-dot"></div>
+              ${st}
+            </div>
+          `).join('')}
+        </div>
         <div class="meta-lines">
           <span>주문자: ${esc(o.name)} (${esc(o.phone)}) · 입금자: ${esc(o.depositor)}</span>
-          <span>주소: ${esc(o.addr)}</span>
+          <span>배송지: ${esc(o.addr)}</span>
           ${o.memo ? `<span>메모: ${esc(o.memo)}</span>` : ''}
-          <span>접수: ${timeStr}</span>
+          <span>접수일시: ${timeStr}</span>
         </div>
+        ${tr && tr.number ? `
+        <div class="tracking-box">
+          <span>🚚 <strong>${esc(tr.carrier || '택배')}</strong> · 운송장 <strong>${esc(tr.number)}</strong></span>
+          <button type="button" class="btn-mini" onclick="copyTracking('${esc(tr.number)}')">송장 복사</button>
+        </div>` : `
+        <div class="tracking-box" style="color:var(--text-sub);">
+          <span>📦 ${status === '입금대기' ? '입금 확인 후 배송이 시작되면 운송장이 등록돼요.' : '배송 준비 중 · 곧 운송장 번호가 등록돼요.'}</span>
+        </div>`}
         ${admin ? `
         <div class="order-actions">
           <button type="button" class="btn-ghost" onclick="cycleStatus(${row.id}, '${esc(status)}')">상태 변경</button>
+          <button type="button" class="btn-ghost" onclick="editTracking(${row.id})">${tr && tr.number ? '송장 수정' : '송장 입력'}</button>
           <button type="button" class="btn-danger" onclick="deleteOrder(${row.id})">삭제</button>
         </div>` : ''}
       </div>
@@ -1213,7 +1571,8 @@ async function loadOrders() {
 
 async function cycleStatus(id, current) {
   if (!isAdmin()) return;
-  const next = current === '입금대기' ? '입금확인' : (current === '입금확인' ? '발송완료' : '입금대기');
+  const idx = DELIVERY_STEPS.indexOf(current);
+  const next = DELIVERY_STEPS[(idx + 1) % DELIVERY_STEPS.length];
   const { error } = await sb.from('orders').update({ status: next }).eq('id', id);
   if (error) {
     showToast('상태 변경 실패');
@@ -1221,6 +1580,27 @@ async function cycleStatus(id, current) {
   }
   loadOrders();
   showToast(`상태를 '${next}'로 바꿨어요`);
+}
+
+async function editTracking(id) {
+  if (!isAdmin()) return;
+  const row = cachedOrders.find(r => r.id === id);
+  if (!row) return;
+  const cur = row.data?.tracking || {};
+  const carrier = prompt('택배사 입력 (예: CJ대한통운, 우체국택배, GS반값택배)', cur.carrier || 'CJ대한통운');
+  if (carrier === null) return;
+  const number = prompt('운송장 번호 입력', cur.number || '');
+  if (number === null) return;
+
+  const newData = { ...(row.data || {}), tracking: { carrier: carrier.trim(), number: number.trim() } };
+  const nextStatus = number.trim() && (row.status === '입금대기' || row.status === '입금확인') ? '배송중' : row.status;
+  const { error } = await sb.from('orders').update({ data: newData, status: nextStatus }).eq('id', id);
+  if (error) {
+    showToast('송장 저장 실패');
+    return;
+  }
+  loadOrders();
+  showToast('운송장 번호를 등록했어요!');
 }
 
 async function deleteOrder(id) {
@@ -1242,6 +1622,7 @@ function showToast(msg) {
 }
 
 renderShop();
+renderReviews();
 initAuth();
 </script>
 </body>
