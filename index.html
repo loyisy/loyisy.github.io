@@ -968,7 +968,14 @@ html, body {
         <label for="f-memo">요청사항</label>
         <textarea id="f-memo" placeholder="배터리 상태 문의, 희망 수령일 등"></textarea>
       </div>
-      <button type="submit" class="btn-primary" id="submit-order-btn" style="width: 100%; margin-top: 6px;">주문 접수하기</button>
+      <div class="tracking-box" style="margin: 0 0 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="font-size:13px; line-height:1.45;">
+          <div style="font-weight:700; color:var(--text);">입금 계좌 (무통장 입금)</div>
+          <div>토스뱅크 <strong>100145953383</strong> · 예금주 한우영</div>
+        </div>
+        <button type="button" class="btn-mini" onclick="copyBankAccount()">계좌 복사</button>
+      </div>
+      <button type="submit" class="btn-primary" id="submit-order-btn" style="width: 100%; margin-top: 2px;">주문 신청 &amp; 입금 안내</button>
     </form>
   </div>
 </div>
@@ -980,7 +987,14 @@ html, body {
       <h3 class="sheet-title">주문 접수 완료!</h3>
       <button class="close-btn" onclick="closeResultModal()" aria-label="닫기">×</button>
     </div>
-    <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px;">주문이 정상적으로 접수되었어요. 확인 후 연락드릴게요.</p>
+    <p style="font-size:13px; color:var(--text-sub); margin:0 0 12px;">아래 계좌로 입금해 주시면 확인 후 바로 발송해 드려요.</p>
+    <div class="tracking-box" style="margin: 0 0 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div style="font-size:13px; line-height:1.5;">
+        <div style="font-weight:700; color:var(--text);" id="result-pay-amount">입금 금액: -</div>
+        <div>토스뱅크 <strong>100145953383</strong> · 예금주 한우영</div>
+      </div>
+      <button type="button" class="btn-mini" onclick="copyBankAccount()">계좌 복사</button>
+    </div>
     <div class="result-box" id="result-text"></div>
     <button type="button" class="btn-primary" style="width: 100%;" onclick="closeResultModal()">확인</button>
   </div>
@@ -1426,10 +1440,20 @@ async function submitOrder(e) {
     payload.memo ? `요청사항: ${payload.memo}` : null
   ].filter(Boolean).join('\n');
 
+  document.getElementById('result-pay-amount').textContent = `입금 금액: ${payload.price.toLocaleString()}원`;
   document.getElementById('result-text').textContent = summaryText;
   document.getElementById('order-form').reset();
   closeOrderModal();
   document.getElementById('result-modal').classList.add('open');
+}
+
+function copyBankAccount() {
+  const acct = '100145953383';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(acct).then(() => showToast('토스뱅크 계좌번호(100145953383)가 복사되었어요!')).catch(() => showToast('계좌번호: 100145953383 (토스뱅크)'));
+  } else {
+    showToast('계좌번호: 100145953383 (토스뱅크)');
+  }
 }
 
 async function initAuth() {
@@ -1788,7 +1812,10 @@ async function loadOrders() {
           <button type="button" class="btn-mini" onclick="copyTracking('${esc(tr.number)}')">송장 복사</button>
         </div>` : `
         <div class="tracking-box" style="color:var(--text-sub);">
-          <span>📦 ${status === '입금대기' ? '입금 확인 후 배송이 시작되면 운송장이 등록돼요.' : '배송 준비 중 · 곧 운송장 번호가 등록돼요.'}</span>
+          ${status === '입금대기' ? `
+          <span>💳 토스뱅크 <strong>100145953383</strong> (한우영) · 입금 확인 후 발송</span>
+          <button type="button" class="btn-mini" onclick="copyBankAccount()">계좌 복사</button>` : `
+          <span>📦 배송 준비 중 · 곧 운송장 번호가 등록돼요.</span>`}
         </div>`}
         ${admin ? `
         <div class="order-actions">
