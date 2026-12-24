@@ -927,11 +927,12 @@ html, body {
         <div style="font-size:12px; color:var(--text-sub);" id="user-id-label"></div>
       </div>
       <div style="display:flex; gap:8px;">
-        <button type="button" class="btn-ghost" onclick="loadOrders()">새로고침</button>
+        <button type="button" class="btn-ghost" onclick="adminTab==='members' && isAdmin() ? loadMembers() : loadOrders()">새로고침</button>
         <button type="button" class="btn-ghost" onclick="backToShop()">스토어로</button>
         <button type="button" class="btn-danger" onclick="logoutUser()">로그아웃</button>
       </div>
     </div>
+    <div id="admin-subtabs"></div>
     <div id="mypage-profile"></div>
     <div id="mypage-stats"></div>
     <div id="orders-list"></div>
@@ -1177,6 +1178,7 @@ let selectedColors = {};
 let activeOrderProduct = null;
 let pendingOrderProdId = null;
 let currentSession = null;
+let adminTab = 'orders';
 let authMode = 'login';
 let checkedAvailableId = null;
 
@@ -1490,6 +1492,16 @@ async function handleAuth(e) {
       return;
     }
     await sb.from('usernames').insert([{ username: rawId }]);
+    if (data.user) {
+      await sb.from('profiles').upsert([{
+        id: data.user.id,
+        username: rawId,
+        name,
+        phone,
+        addr,
+        last_login_at: new Date().toISOString()
+      }]);
+    }
     checkedAvailableId = null;
     currentSession = data.session;
     document.getElementById('auth-form').reset();
@@ -1513,6 +1525,17 @@ async function handleAuth(e) {
       return;
     }
     currentSession = data.session;
+    if (data.user) {
+      const m = data.user.user_metadata || {};
+      await sb.from('profiles').upsert([{
+        id: data.user.id,
+        username: displayUserId(data.user.email),
+        name: m.name || '',
+        phone: m.phone || '',
+        addr: m.addr || '',
+        last_login_at: new Date().toISOString()
+      }]);
+    }
     document.getElementById('auth-form').reset();
     closeAuthModal();
     updateAccountButton();
@@ -1545,6 +1568,7 @@ function showOrdersView() {
   document.getElementById('nav-shop').classList.remove('active');
   document.getElementById('nav-mypage').classList.add('active');
 
+  const subtabsEl = document.getElementById('admin-subtabs');
   const profileEl = document.getElementById('mypage-profile');
   const statsEl = document.getElementById('mypage-stats');
   const listEl = document.getElementById('orders-list');
@@ -1552,6 +1576,7 @@ function showOrdersView() {
   if (!currentSession) {
     document.getElementById('orders-view-title').textContent = '마이페이지 · 구매 & 배송 내역';
     document.getElementById('user-id-label').textContent = '로그인 후 이용할 수 있어요';
+    subtabsEl.innerHTML = '';
     profileEl.innerHTML = '';
     statsEl.innerHTML = '';
     listEl.innerHTML = `
@@ -1566,14 +1591,25 @@ function showOrdersView() {
 
   const admin = isAdmin();
   document.getElementById('orders-view-title').innerHTML = admin
-    ? '전체 주문 관리 <span class="admin-badge">ADMIN</span>'
+    ? '관리자 센터 <span class="admin-badge">ADMIN</span>'
     : '마이페이지 · 구매 & 배송 내역';
   document.getElementById('user-id-label').textContent = `계정: ${displayUserId(currentSession?.user?.email)}`;
 
   const meta = currentSession?.user?.user_metadata || {};
   if (admin) {
     profileEl.innerHTML = '';
+    subtabsEl.innerHTML = `
+      <div class="nav-tabs" style="margin-bottom:16px;">
+        <button type="button" class="nav-tab ${adminTab === 'orders' ? 'active' : ''}" onclick="switchAdminTab('orders')">주문 관리</button>
+        <button type="button" class="nav-tab ${adminTab === 'members' ? 'active' : ''}" onclick="switchAdminTab('members')">가입 회원 목록</button>
+      </div>
+    `;
+    if (adminTab === 'members') {
+      loadMembers();
+      return;
+    }
   } else {
+    subtabsEl.innerHTML = '';
     profileEl.innerHTML = `
       <div class="profile-card">
         <div style="font-weight:700; font-size:15px;">내 회원 정보</div>
@@ -1587,6 +1623,67 @@ function showOrdersView() {
     `;
   }
   loadOrders();
+}
+
+function switchAdminTab(tab) {
+  adminTab = tab;
+  showOrdersView();
+}
+
+async function loadMembers() {
+  const statsEl = document.getElementById('mypage-stats');
+  const listEl = document.getElementById('orders-list');
+  statsEl.innerHTML = '';
+  listEl.innerHTML = '<div class="empty-box">가입 회원 목록 불러오는 중...</div>';
+
+  const { data, error } = await sb
+    .from('profiles')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    listEl.innerHTML = `<div class="empty-box">회원 목록 조회 실패: ${esc(error.message)}</div>`;
+    return;
+  }
+
+  const members = data || [];
+  const customerCount = members.filter(m => m.username !== 'wooyoung0911' && m.username !== 'admin@loyisy.shop').length;
+  statsEl.innerHTML = `
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num">${members.length}</div><div class="stat-lbl">전체 계정</div></div>
+      <div class="stat-box"><div class="stat-num">${customerCount}</div><div class="stat-lbl">일반 회원</div></div>
+      <div class="stat-box"><div class="stat-num">${members.filter(m => m.phone).length}</div><div class="stat-lbl">연락처 등록</div></div>
+    </div>
+  `;
+
+  if (!members.length) {
+    listEl.innerHTML = '<div class="empty-box">아직 가입한 회원이 없어요.</div>';
+    return;
+  }
+
+  listEl.innerHTML = members.map(m => {
+    const joined = m.created_at ? new Date(m.created_at).toLocaleString('ko-KR') : '-';
+    const lastLogin = m.last_login_at ? new Date(m.last_login_at).toLocaleString('ko-KR') : '-';
+    const isAdminRow = m.username === 'wooyoung0911' || m.username === 'admin@loyisy.shop';
+    return `
+      <div class="order-card">
+        <div class="order-top">
+          <div>
+            <strong>@${esc(m.username || '-')}</strong>
+            ${isAdminRow ? '<span class="admin-badge">ADMIN</span>' : ''}
+            <span style="font-size:13px; color:var(--text-sub); margin-left:6px;">${esc(m.name || '이름 미입력')}</span>
+          </div>
+          <span class="status-pill">${isAdminRow ? '관리자' : '일반 회원'}</span>
+        </div>
+        <div class="order-detail">
+          연락처: ${esc(m.phone || '-')}<br>
+          주소: ${esc(m.addr || '-')}<br>
+          가입일: ${esc(joined)}<br>
+          최근 로그인: ${esc(lastLogin)}
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function backToShop() {
