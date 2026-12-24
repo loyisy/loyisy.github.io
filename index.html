@@ -277,6 +277,23 @@ html, body {
   cursor: not-allowed;
 }
 
+.soldout-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(22, 22, 24, 0.82);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  letter-spacing: -0.01em;
+}
+
+.card.is-soldout .card-visual svg {
+  opacity: 0.65;
+}
+
 .btn-ghost {
   border: 1px solid var(--border);
   background: var(--surface);
@@ -743,6 +760,20 @@ const PRODUCTS = [
       { name: '스페이스 그레이', hex: '#4A4B4F', bezel: '#1C1C1E' },
       { name: '실버', hex: '#D8D9DC', bezel: '#F5F5F7' }
     ]
+  },
+  {
+    id: 'p_se1',
+    name: 'iPhone SE 1st',
+    cap: '32GB · A급',
+    capacity: '32GB',
+    price: 125000,
+    desc: '한 손에 들어오는 각진 바디 · 6s와 동일한 칩셋과 빈티지 색감',
+    shape: 'flat',
+    soldOut: true,
+    colors: [
+      { name: '스페이스 그레이', hex: '#4A4B4F', bezel: '#1C1C1E' },
+      { name: '실버', hex: '#D8D9DC', bezel: '#F5F5F7' }
+    ]
   }
 ];
 
@@ -796,9 +827,10 @@ function renderShop() {
     const col = p.colors[colIdx] || p.colors[0];
 
     const card = document.createElement('article');
-    card.className = 'card';
+    card.className = `card${p.soldOut ? ' is-soldout' : ''}`;
     card.innerHTML = `
       <div class="card-visual">
+        ${p.soldOut ? '<span class="soldout-tag">매진 · 입고 중</span>' : ''}
         ${phoneSVG(p.shape, col.hex, col.bezel)}
       </div>
       <div class="card-body">
@@ -816,7 +848,9 @@ function renderShop() {
         </div>
         <div class="price-row">
           <div class="price">${p.price.toLocaleString()}원</div>
-          <button type="button" class="btn-primary" onclick="openOrder('${p.id}')">주문하기</button>
+          ${p.soldOut
+            ? '<button type="button" class="btn-primary" disabled>매진 · 입고 중</button>'
+            : `<button type="button" class="btn-primary" onclick="openOrder('${p.id}')">주문하기</button>`}
         </div>
       </div>
     `;
