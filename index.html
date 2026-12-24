@@ -1921,16 +1921,17 @@ async function loadMembers() {
   listEl.innerHTML = members.map(m => {
     const joined = m.created_at ? new Date(m.created_at).toLocaleString('ko-KR') : '-';
     const lastLogin = m.last_login_at ? new Date(m.last_login_at).toLocaleString('ko-KR') : '-';
-    const isAdminRow = m.username === 'wooyoung0911' || m.username === 'admin@loyisy.shop';
+    const isSelfAdmin = m.id === 'e3302b3f-e646-4f05-86f7-b7ee42a08f96' || m.username === 'wooyoung0911';
+    const isOldAdmin = m.username === 'admin@loyisy.shop';
     return `
       <div class="order-card">
         <div class="order-top">
           <div>
             <strong>@${esc(m.username || '-')}</strong>
-            ${isAdminRow ? '<span class="admin-badge">ADMIN</span>' : ''}
+            ${isSelfAdmin ? '<span class="admin-badge">ADMIN</span>' : ''}
             <span style="font-size:13px; color:var(--text-sub); margin-left:6px;">${esc(m.name || '이름 미입력')}</span>
           </div>
-          <span class="status-pill">${isAdminRow ? '관리자' : '일반 회원'}</span>
+          <span class="status-pill">${isSelfAdmin ? '관리자' : (isOldAdmin ? '임시 관리자' : '일반 회원')}</span>
         </div>
         <div class="order-detail">
           연락처: ${esc(m.phone || '-')}<br>
@@ -1938,9 +1939,25 @@ async function loadMembers() {
           가입일: ${esc(joined)}<br>
           최근 로그인: ${esc(lastLogin)}
         </div>
+        ${!isSelfAdmin ? `
+        <div class="order-actions" style="margin-top:10px;">
+          <button type="button" class="btn-danger" onclick="deleteMember('${esc(m.id)}', '${esc(m.username || '')}')">계정 삭제</button>
+        </div>` : ''}
       </div>
     `;
   }).join('');
+}
+
+async function deleteMember(userId, username) {
+  if (!isAdmin()) return;
+  if (!confirm(`@${username} 계정을 정말 삭제할까요? (복구할 수 없어요)`)) return;
+  const { error } = await sb.rpc('delete_member_by_admin', { target_user_id: userId });
+  if (error) {
+    showToast('계정 삭제 실패: ' + error.message);
+    return;
+  }
+  showToast(`@${username} 계정을 삭제했어요.`);
+  loadMembers();
 }
 
 function refreshAdminOrOrders() {
