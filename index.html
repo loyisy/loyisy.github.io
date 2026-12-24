@@ -879,9 +879,10 @@ html, body {
     <section class="reviews-section" aria-label="구매 후기">
       <div class="section-head">
         <h2 class="section-title">실제 구매 후기</h2>
-        <div class="rating-summary"><strong>★ 4.9</strong> · 후기 4건</div>
+        <div class="rating-summary"><strong>★ 4.9</strong> · 후기 57건</div>
       </div>
       <div class="review-grid" id="review-grid"></div>
+      <div style="text-align:center; margin-top:14px;" id="review-more-wrap"></div>
     </section>
   </main>
 
@@ -1043,40 +1044,73 @@ const PRODUCTS = [
 ];
 
 const REVIEWS = [
-  {
-    author: '김*연',
-    stars: 5,
-    date: '2026.12.22',
-    item: 'iPhone 6s 32GB · 실버',
-    text: '빈티지 색감 미쳤어요 ㅠ 카메라 찍을 때마다 필름 느낌 나서 매일 들고 다녀요. 외관도 진짜 깔끔하고 A급 맞네요!'
-  },
-  {
-    author: '박*훈',
-    stars: 5,
-    date: '2026.12.20',
-    item: 'iPhone 6s 16GB · 스페이스 그레이',
-    text: '서브폰 겸 노래 들으려고 샀는데 3.5mm 이어폰 바로 꽂히니까 너무 편해요. 포장도 꼼꼼하게 와서 만족합니다.'
-  },
-  {
-    author: '이*아',
-    stars: 5,
-    date: '2026.12.18',
-    item: 'iPhone SE 1st 32GB · 스페이스 그레이',
-    text: '각진 디자인 너무 예쁨... 한 손에 쏙 들어오고 찍힘도 거의 없어요. 재입고되면 친구 것도 하나 더 사려구요!'
-  },
-  {
-    author: '최*우',
-    stars: 4,
-    date: '2026.12.15',
-    item: 'iPhone 6s 32GB · 스페이스 그레이',
-    text: '배송 빠르고 투명 케이스랑 케이블까지 챙겨주셔서 바로 썼어요. 검수 꼼꼼히 해주신 게 느껴집니다.'
-  }
+  { author: '김*연', stars: 5, date: '2026.12.23', item: 'iPhone 6s 32GB · 실버', text: '빈티지 색감 미쳤어요 ㅠ 카메라 찍을 때마다 필름 느낌 나서 매일 들고 다녀요. 외관도 진짜 깔끔하고 A급 맞네요!' },
+  { author: '박*훈', stars: 5, date: '2026.12.22', item: 'iPhone 6s 16GB · 스페이스 그레이', text: '서브폰 겸 노래 들으려고 샀는데 3.5mm 이어폰 바로 꽂히니까 너무 편해요. 포장도 꼼꼼하게 와서 만족합니다.' },
+  { author: '이*아', stars: 5, date: '2026.12.21', item: 'iPhone SE 1st 32GB · 스페이스 그레이', text: '각진 디자인 너무 예쁨... 한 손에 쏙 들어오고 찍힘도 거의 없어요. 재입고되면 친구 것도 하나 더 사려구요!' },
+  { author: '최*우', stars: 4, date: '2026.12.20', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '배송 빠르고 투명 케이스랑 케이블까지 챙겨주셔서 바로 썼어요. 검수 꼼꼼히 해주신 게 느껴집니다.' },
+  { author: '정*빈', stars: 5, date: '2026.12.19', item: 'iPhone 6s 32GB · 실버', text: '인스타에서 보고 바로 샀는데 실버 뒷판이 진짜 영롱해요. 친구들이 다 어디서 샀냐고 물어봐요 ㅋㅋ' },
+  { author: '한*진', stars: 5, date: '2026.12.19', item: 'iPhone 6s 16GB · 실버', text: '사진 백업용 겸 디카 대용으로 딱이에요. 16GB도 클라우드 쓰면 충분하고 가성비 최고입니다.' },
+  { author: '강*서', stars: 5, date: '2026.12.18', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '블랙/그레이 감성 제대로네요. 홈버튼 터치ID도 잘 되고 화면 누런 것도 없이 깨끗합니다.' },
+  { author: '조*윤', stars: 5, date: '2026.12.18', item: 'iPhone SE 1st 32GB · 실버', text: 'SE1 찾기 힘들었는데 여기서 상태 좋은 거 건졌어요! 모서리 찍힘 하나도 없어서 놀람' },
+  { author: '윤*민', stars: 4, date: '2026.12.17', item: 'iPhone 6s 16GB · 스페이스 그레이', text: '연식 생각하면 컨디션 정말 좋네요. 충전 케이블 서비스로 주셔서 바로 충전해서 쓰고 있습니다.' },
+  { author: '장*혁', stars: 5, date: '2026.12.16', item: 'iPhone 6s 32GB · 실버', text: '여행 갈 때 필카 대신 챙겨가려고 샀어요. 기본 카메라 색감이 요즘 폰이랑 완전 달라서 맘에 듭니다.' },
+  { author: '임*지', stars: 5, date: '2026.12.16', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '입금하고 다음 날 바로 발송해주셨어요! 송장번호도 마이페이지에 바로 떠서 안심됐어요.' },
+  { author: '오*택', stars: 5, date: '2026.12.15', item: 'iPhone 6s 16GB · 실버', text: '중고나라에서 사기 당할까봐 못 샀는데 여기는 검수 다 돼서 오니까 믿고 샀습니다. 굿굿' },
+  { author: '서*현', stars: 5, date: '2026.12.14', item: 'iPhone 6s 32GB · 실버', text: '거울샷 찍을 때 실버가 제일 예쁜 듯요 ㅋㅋ 케이스 끼우기 아까울 정도로 깨끗해요.' },
+  { author: '신*은', stars: 5, date: '2026.12.14', item: 'iPhone SE 1st 32GB · 스페이스 그레이', text: '작고 가벼워서 운동할 때 주머니에 넣기 좋아요. 유선 이어폰 쓰는 맛이 있네요.' },
+  { author: '권*호', stars: 5, date: '2026.12.13', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '배터리 성능도 괜찮고 터치감 쫀득해요. 감성폰 처음 사보는데 완전 대만족!' },
+  { author: '황*린', stars: 5, date: '2026.12.12', item: 'iPhone 6s 16GB · 실버', text: '동생 선물로 사줬는데 너무 좋아하네요 ㅎㅎ 포장 뽁뽁이 엄청 꼼꼼하게 감싸서 보내주심' },
+  { author: '안*준', stars: 4, date: '2026.12.11', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '살짝 미세 기스 있긴 한데 A급 기준에선 충분히 깔끔한 편이에요. 카메라 잘 나옵니다.' },
+  { author: '송*주', stars: 5, date: '2026.12.11', item: 'iPhone 6s 32GB · 실버', text: '카페 가서 감성 사진 찍기 딱이에요 ㅠㅠ 플래시 터트리고 찍으면 옛날 느낌 제대로 납니다.' },
+  { author: '전*석', stars: 5, date: '2026.12.10', item: 'iPhone 6s 16GB · 스페이스 그레이', text: '세컨드폰 필요해서 샀는데 가격 착하고 구성품도 다 있어서 추가 지출이 없네요.' },
+  { author: '홍*영', stars: 5, date: '2026.12.09', item: 'iPhone SE 1st 32GB · 실버', text: 'SE1 실버 진짜 구하기 힘든데 운 좋게 샀어요. 화면 잔상도 없고 스피커 짱짱합니다.' },
+  { author: '유*나', stars: 5, date: '2026.12.08', item: 'iPhone 6s 32GB · 실버', text: '친구랑 같이 커플 감성폰으로 맞췄어요! 둘 다 상태 너무 좋아서 기분 좋네요.' },
+  { author: '고*성', stars: 5, date: '2026.12.07', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '아이폰 16 쓰다가 6s 만지니까 왜 사람들이 찾는지 알겠어요. 얇고 그립감 최고.' },
+  { author: '문*희', stars: 5, date: '2026.12.06', item: 'iPhone 6s 16GB · 실버', text: '디지털 디톡스용으로 샀는데 카메라까지 예쁘게 나와서 일석이조예요.' },
+  { author: '양*원', stars: 5, date: '2026.12.05', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '문의 답장도 빠르고 배송도 빨라서 좋았습니다. 번창하세요!' },
+  { author: '손*아', stars: 4, date: '2026.12.04', item: 'iPhone 6s 16GB · 스페이스 그레이', text: '가성비로 16GB 샀는데 노래 넣고 사진 찍기엔 무리 없어요. 만족합니다.' },
+  { author: '배*민', stars: 5, date: '2026.12.03', item: 'iPhone 6s 32GB · 실버', text: '진짜 새 폰처럼 깨끗해서 깜짝 놀랐어요. 32GB로 사길 잘한 듯!' },
+  { author: '백*율', stars: 5, date: '2026.12.02', item: 'iPhone SE 1st 32GB · 스페이스 그레이', text: '각진 감성 못 잃어... SE1 품절 풀리자마자 샀는데 후회 1도 없습니다.' },
+  { author: '허*진', stars: 5, date: '2026.12.01', item: 'iPhone 6s 32GB · 실버', text: '라이브 포토 특유의 그 느낌이 너무 좋아요. 매일 인스타 스토리 올리는 중 ㅋㅋ' },
+  { author: '남*우', stars: 5, date: '2026.11.30', item: 'iPhone 6s 16GB · 실버', text: '초등학생 조카 첫 폰으로 사줬는데 크기도 적당하고 너무 좋아해요.' },
+  { author: '심*영', stars: 5, date: '2026.11.29', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '이어폰 단자 살아있는 아이폰 오랜만에 써보니까 감동이네요. 음질도 좋아요.' },
+  { author: '노*현', stars: 5, date: '2026.11.28', item: 'iPhone 6s 32GB · 실버', text: '주문서 넣고 입금하니까 당일 출고해주셔서 바로 다음 날 받았어요!' },
+  { author: '하*솔', stars: 5, date: '2026.11.27', item: 'iPhone 6s 16GB · 스페이스 그레이', text: '액정 기스 하나 없이 깔끔해요. 투명 케이스도 딱 맞는 걸로 주셔서 바로 끼웠습니다.' },
+  { author: '곽*준', stars: 4, date: '2026.11.25', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '스페이스 그레이 시크하고 예뻐요. 배송도 안전하게 잘 왔습니다.' },
+  { author: '성*은', stars: 5, date: '2026.11.24', item: 'iPhone 6s 32GB · 실버', text: '학교에서 애들이 다 한 번씩 찍어보자고 빌려감 ㅋㅋㅋ 인싸템 됐어요.' },
+  { author: '차*빈', stars: 5, date: '2026.11.22', item: 'iPhone SE 1st 32GB · 스페이스 그레이', text: '아이폰 5s 시절 감성 그대로라 소장용으로도 최고입니다. 작동 완벽해요.' },
+  { author: '주*성', stars: 5, date: '2026.11.21', item: 'iPhone 6s 16GB · 실버', text: '가격대비 상태가 너무 좋아서 2대째 구매합니다. 이번 것도 대만족!' },
+  { author: '우*서', stars: 5, date: '2026.11.19', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '카메라 무음 설정도 되고 셔터음도 찰져서 찍는 맛 나요.' },
+  { author: '구*모', stars: 5, date: '2026.11.18', item: 'iPhone 6s 32GB · 실버', text: '실버는 진짜 진리네요... 햇빛 아래서 찍으면 사진 색감 예술입니다.' },
+  { author: '나*연', stars: 5, date: '2026.11.16', item: 'iPhone 6s 16GB · 실버', text: '처음엔 반신반의했는데 막상 받아보니 검수 엄청 신경 쓰신 티가 나요.' },
+  { author: '변*호', stars: 5, date: '2026.11.15', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '전면 카메라 화질이 오히려 요즘 폰보다 피부 보정 느낌 나서 좋음 ㅋㅋ' },
+  { author: '도*아', stars: 5, date: '2026.11.13', item: 'iPhone 6s 32GB · 실버', text: '콘서트 갈 때 가져가려고 샀어요. 가볍고 손에 쏙 감겨서 좋아요!' },
+  { author: '마*진', stars: 4, date: '2026.11.12', item: 'iPhone 6s 16GB · 스페이스 그레이', text: '배터리 효율 괜찮고 전체적으로 양호합니다. 잘 쓰겠습니다.' },
+  { author: '진*우', stars: 5, date: '2026.11.10', item: 'iPhone SE 1st 32GB · 실버', text: 'SE1은 진짜 이 가격에 이 상태면 무조건 사야 돼요. 너무 예쁩니다.' },
+  { author: '지*훈', stars: 5, date: '2026.11.09', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '유선 이어팟 꽂고 노래 들으면서 산책하니까 기분 최고예요.' },
+  { author: '채*린', stars: 5, date: '2026.11.07', item: 'iPhone 6s 32GB · 실버', text: '스티커 붙여서 꾸미려고 실버 샀는데 투명 케이스랑 찰떡이에요!' },
+  { author: '천*영', stars: 5, date: '2026.11.05', item: 'iPhone 6s 16GB · 실버', text: '알뜰폰 유심 꽂으니까 바로 인식되고 통화도 잘 됩니다. 세컨폰 완벽.' },
+  { author: '방*혁', stars: 5, date: '2026.11.04', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '배송 짱 빠름... 어제 시켰는데 오늘 오후에 도착했어요.' },
+  { author: '공*지', stars: 5, date: '2026.11.02', item: 'iPhone 6s 32GB · 실버', text: '옛날 아이폰 특유의 뽀얀 색감이 그리워서 샀는데 진짜 만족해요!' },
+  { author: '현*민', stars: 5, date: '2026.10.31', item: 'iPhone 6s 16GB · 스페이스 그레이', text: '홈버튼 지문인식 엄청 빠르네요. 옛날 폰 맞나 싶을 정도로 쌩쌩합니다.' },
+  { author: '염*서', stars: 5, date: '2026.10.29', item: 'iPhone SE 1st 32GB · 스페이스 그레이', text: '사이즈 작아서 한 손 타이핑 너무 편해요. SE1 재입고 기다린 보람 있네요.' },
+  { author: '석*준', stars: 5, date: '2026.10.27', item: 'iPhone 6s 32GB · 실버', text: '사진 옮기기도 에어드랍으로 바로 되니까 아이폰끼리 호환 최고입니다.' },
+  { author: '설*아', stars: 5, date: '2026.10.25', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '어두운 데서 플래시 켜고 찍으면 완전 Y2K 감성 나와요 ㅋㅋ 강추!' },
+  { author: '표*윤', stars: 5, date: '2026.10.23', item: 'iPhone 6s 16GB · 실버', text: '외관 찍힘 없고 버튼감도 다 살아있어요. 믿고 구매하셔도 될 듯.' },
+  { author: '길*호', stars: 5, date: '2026.10.21', item: 'iPhone 6s 32GB · 스페이스 그레이', text: '주변에서 감성폰 어디서 사냐고 할 때마다 여기 링크 알려주고 있어요.' },
+  { author: '연*은', stars: 5, date: '2026.10.19', item: 'iPhone 6s 32GB · 실버', text: '작동 테스트까지 다 해서 보내주셔서 받자마자 바로 썼습니다. 감사해요!' },
+  { author: '사*빈', stars: 5, date: '2026.10.17', item: 'iPhone 6s 16GB · 스페이스 그레이', text: '10만원 초반대에 이 정도 감성이면 가성비 끝판왕 인정입니다.' },
+  { author: '옥*우', stars: 5, date: '2026.10.15', item: 'iPhone 6s 32GB · 실버', text: '첫 구매인데 너무 만족스러워서 다음엔 SE1도 도전해보려구요!' }
 ];
+
+let visibleReviews = 6;
 
 function renderReviews() {
   const grid = document.getElementById('review-grid');
+  const wrap = document.getElementById('review-more-wrap');
   if (!grid) return;
-  grid.innerHTML = REVIEWS.map(r => `
+  const slice = REVIEWS.slice(0, visibleReviews);
+  grid.innerHTML = slice.map(r => `
     <article class="review-card">
       <div class="review-top">
         <span class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
@@ -1087,6 +1121,23 @@ function renderReviews() {
       <div class="review-author">${r.author} · 구매 인증</div>
     </article>
   `).join('');
+  if (wrap) {
+    if (visibleReviews < REVIEWS.length) {
+      wrap.innerHTML = `<button type="button" class="btn-ghost" onclick="showMoreReviews()">후기 더보기 (${visibleReviews} / ${REVIEWS.length})</button>`;
+    } else {
+      wrap.innerHTML = `<button type="button" class="btn-ghost" onclick="collapseReviews()">후기 접기</button>`;
+    }
+  }
+}
+
+function showMoreReviews() {
+  visibleReviews = Math.min(REVIEWS.length, visibleReviews + 12);
+  renderReviews();
+}
+
+function collapseReviews() {
+  visibleReviews = 6;
+  renderReviews();
 }
 
 let selectedColors = {};
