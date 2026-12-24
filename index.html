@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Black+Han+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #F5F4F0;
@@ -19,6 +20,7 @@
   --accent: #0066CC;
   --accent-text: #FFFFFF;
   --badge-bg: #EAE8E0;
+  --danger: #D93829;
   --ok: #1A8754;
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
@@ -56,7 +58,7 @@ html, body {
 .wrap {
   max-width: 960px;
   margin: 0 auto;
-  padding: 20px 16px calc(48px + env(safe-area-inset-bottom));
+  padding: 20px 16px calc(56px + env(safe-area-inset-bottom));
 }
 
 .topbar {
@@ -90,6 +92,25 @@ html, body {
   margin-top: 3px;
 }
 
+.admin-trigger {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 13px;
+  min-height: 38px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.admin-trigger.logged-in {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .notice-bar {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -121,12 +142,6 @@ html, body {
   }
 }
 
-@media (min-width: 920px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -140,33 +155,20 @@ html, body {
 
 .card-visual {
   background: var(--surface-sub);
-  padding: 24px 16px 20px;
+  padding: 28px 16px 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  min-height: 184px;
-}
-
-.sold-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.04em;
+  min-height: 196px;
 }
 
 .card-body {
-  padding: 16px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 10px;
+  gap: 11px;
 }
 
 .model-row {
@@ -178,7 +180,7 @@ html, body {
 
 .model-name {
   font-family: "Barlow Condensed", Pretendard, sans-serif;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.01em;
   margin: 0;
@@ -189,7 +191,7 @@ html, body {
   font-weight: 600;
   color: var(--text-sub);
   background: var(--badge-bg);
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   flex-shrink: 0;
 }
@@ -215,7 +217,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   border-radius: 999px;
-  padding: 6px 11px;
+  padding: 7px 12px;
   min-height: 36px;
   font-family: inherit;
   font-size: 12px;
@@ -248,7 +250,7 @@ html, body {
 
 .price {
   font-family: "Barlow Condensed", Pretendard, sans-serif;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
 }
 
@@ -271,7 +273,7 @@ html, body {
 }
 
 .btn-primary:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -280,11 +282,24 @@ html, body {
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 10px 15px;
-  min-height: 44px;
-  border-radius: 12px;
+  padding: 9px 14px;
+  min-height: 40px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-danger {
+  border: 1px solid rgba(217, 56, 41, 0.28);
+  background: transparent;
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  min-height: 38px;
+  border-radius: 10px;
   cursor: pointer;
 }
 
@@ -404,18 +419,70 @@ html, body {
   border: 1px solid var(--border);
 }
 
-.result-guide {
-  font-size: 13px;
-  color: var(--text-sub);
-  margin: 0 0 16px;
+/* Admin View */
+.admin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
-.footer-note {
-  margin-top: 28px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--text-sub);
+.order-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 10px;
 }
+
+.order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.status-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--badge-bg);
+}
+
+.status-pill.wait { color: #B25E09; background: rgba(245, 158, 11, 0.16); }
+.status-pill.paid { color: var(--accent); background: rgba(0, 102, 204, 0.14); }
+.status-pill.done { color: var(--ok); background: rgba(26, 135, 84, 0.15); }
+
+.meta-lines {
+  font-size: 13px;
+  color: var(--text-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.order-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.empty-box {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
+.hidden { display: none !important; }
 
 .toast {
   position: fixed;
@@ -448,20 +515,34 @@ html, body {
       <h1 class="brand-title">감성폰 아카이브</h1>
       <div class="brand-sub">레트로 아이폰 검수 완료 · 주문 접수</div>
     </div>
+    <button type="button" class="admin-trigger" id="admin-btn" onclick="openAdminGate()">관리자</button>
   </header>
 
-  <main>
+  <!-- STORE VIEW -->
+  <main id="view-shop">
     <div class="notice-bar">
-      <span><strong>주문 안내</strong> · 기종과 색상을 고르고 주문서를 작성해 주세요.</span>
+      <span><strong>주문 안내</strong> · 용량과 색상을 선택하고 주문서를 접수해 주세요.</span>
       <span>기본 구성: 충전 케이블 + 투명 케이스</span>
     </div>
 
     <div class="grid" id="product-grid"></div>
-
-    <div class="footer-note">
-      주문서 작성 후 복사해서 판매자에게 전달해 주시면 입금 계좌와 발송 일정을 안내해 드려요.
-    </div>
   </main>
+
+  <!-- ADMIN VIEW (Logged-in Admin Only) -->
+  <section id="view-admin" class="hidden">
+    <div class="admin-bar">
+      <div>
+        <h2 style="margin:0; font-size:18px;">관리자 주문함</h2>
+        <div style="font-size:12px; color:var(--text-sub);" id="admin-email-label"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-ghost" onclick="loadOrders()">새로고침</button>
+        <button type="button" class="btn-ghost" onclick="backToShop()">스토어로</button>
+        <button type="button" class="btn-danger" onclick="adminLogout()">로그아웃</button>
+      </div>
+    </div>
+    <div id="orders-list"></div>
+  </section>
 </div>
 
 <!-- ORDER SHEET MODAL -->
@@ -493,7 +574,7 @@ html, body {
         <label for="f-memo">요청사항</label>
         <textarea id="f-memo" placeholder="배터리 상태 문의, 희망 수령일 등"></textarea>
       </div>
-      <button type="submit" class="btn-primary" style="width: 100%; margin-top: 6px;">주문서 만들기</button>
+      <button type="submit" class="btn-primary" id="submit-order-btn" style="width: 100%; margin-top: 6px;">주문 접수하기</button>
     </form>
   </div>
 </div>
@@ -502,24 +583,47 @@ html, body {
 <div class="sheet-backdrop" id="result-modal">
   <div class="sheet">
     <div class="sheet-head">
-      <h3 class="sheet-title">주문서 완성!</h3>
+      <h3 class="sheet-title">주문 접수 완료!</h3>
       <button class="close-btn" onclick="closeResultModal()" aria-label="닫기">×</button>
     </div>
-    <p class="result-guide">아래 주문서를 복사해서 판매자(DM / 오픈채팅 / 문자)에게 보내주세요.</p>
+    <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px;">주문이 정상적으로 접수되었어요. 판매자가 확인 후 연락드릴게요.</p>
     <div class="result-box" id="result-text"></div>
-    <button type="button" class="btn-primary" style="width: 100%;" onclick="copyOrderText()">주문서 복사하기</button>
+    <button type="button" class="btn-primary" style="width: 100%;" onclick="closeResultModal()">확인</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="sheet-backdrop" id="login-modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 class="sheet-title">관리자 로그인</h3>
+      <button class="close-btn" onclick="closeLoginModal()" aria-label="닫기">×</button>
+    </div>
+    <form id="login-form" onsubmit="adminLogin(event)">
+      <div class="field">
+        <label for="l-email">관리자 아이디 (이메일)</label>
+        <input id="l-email" type="email" placeholder="admin@loyisy.shop" required>
+      </div>
+      <div class="field">
+        <label for="l-pw">비밀번호</label>
+        <input id="l-pw" type="password" placeholder="비밀번호 입력" required>
+      </div>
+      <button type="submit" class="btn-primary" id="login-submit-btn" style="width: 100%; margin-top: 6px;">로그인</button>
+    </form>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
+const SUPABASE_URL = 'https://vjozdkvcxthgrwtvujhn.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_aSRnuTMBt4EEQv7k8AUbQQ_AttyOy5S';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const PRODUCTS = [
   {
     id: 'p_6s',
     name: 'iPhone 6s',
-    cap: 'A급 · 16GB / 32GB',
-    price: 109000,
     desc: '3.5mm 이어폰 단자와 부드러운 빈티지 색감 · 용량 선택 가능',
     shape: 'round',
     soldOut: false,
@@ -538,7 +642,7 @@ const PRODUCTS = [
 let selectedColors = {};
 let selectedCaps = {};
 let activeOrderProduct = null;
-let lastOrderText = '';
+let currentSession = null;
 
 function phoneSVG(shape, bodyHex, bezelHex) {
   const rx = shape === 'flat' ? 10 : 16;
@@ -568,14 +672,13 @@ function renderShop() {
     const colIdx = selectedColors[p.id] ?? 0;
     const col = p.colors[colIdx] || p.colors[0];
     const capIdx = selectedCaps[p.id] ?? 0;
-    const capObj = (p.capacities && p.capacities[capIdx]) || { label: p.cap, price: p.price };
+    const capObj = p.capacities[capIdx];
 
     const card = document.createElement('article');
     card.className = 'card';
     card.innerHTML = `
       <div class="card-visual">
         ${phoneSVG(p.shape, col.hex, col.bezel)}
-        ${p.soldOut ? '<div class="sold-overlay">품절 · 입고 대기</div>' : ''}
       </div>
       <div class="card-body">
         <div class="model-row">
@@ -583,14 +686,13 @@ function renderShop() {
           <span class="model-cap">A급 · ${capObj.label}</span>
         </div>
         <p class="model-desc">${p.desc}</p>
-        ${p.capacities ? `
         <div class="swatch-row">
           ${p.capacities.map((cp, idx) => `
             <button type="button" class="swatch-btn ${idx === capIdx ? 'selected' : ''}" onclick="pickCap('${p.id}', ${idx})">
               ${cp.label} · ${cp.price.toLocaleString()}원
             </button>
           `).join('')}
-        </div>` : ''}
+        </div>
         <div class="swatch-row">
           ${p.colors.map((c, idx) => `
             <button type="button" class="swatch-btn ${idx === colIdx ? 'selected' : ''}" onclick="pickColor('${p.id}', ${idx})">
@@ -600,9 +702,7 @@ function renderShop() {
         </div>
         <div class="price-row">
           <div class="price">${capObj.price.toLocaleString()}원</div>
-          <button type="button" class="btn-primary" ${p.soldOut ? 'disabled' : ''} onclick="openOrder('${p.id}')">
-            ${p.soldOut ? '품절' : '주문하기'}
-          </button>
+          <button type="button" class="btn-primary" onclick="openOrder('${p.id}')">주문하기</button>
         </div>
       </div>
     `;
@@ -622,11 +722,11 @@ function pickCap(prodId, idx) {
 
 function openOrder(prodId) {
   const p = PRODUCTS.find(x => x.id === prodId);
-  if (!p || p.soldOut) return;
+  if (!p) return;
   const colIdx = selectedColors[p.id] ?? 0;
   const col = p.colors[colIdx] || p.colors[0];
   const capIdx = selectedCaps[p.id] ?? 0;
-  const capObj = (p.capacities && p.capacities[capIdx]) || { label: p.cap, price: p.price };
+  const capObj = p.capacities[capIdx];
   activeOrderProduct = { product: p, color: col, capLabel: capObj.label, price: capObj.price };
 
   document.getElementById('order-summary').innerHTML = `
@@ -647,9 +747,17 @@ function closeResultModal() {
   document.getElementById('result-modal').classList.remove('open');
 }
 
-function submitOrder(e) {
+function closeLoginModal() {
+  document.getElementById('login-modal').classList.remove('open');
+}
+
+async function submitOrder(e) {
   e.preventDefault();
   if (!activeOrderProduct) return;
+
+  const btn = document.getElementById('submit-order-btn');
+  btn.disabled = true;
+  btn.textContent = '접수 중...';
 
   const name = document.getElementById('f-name').value.trim();
   const phone = document.getElementById('f-phone').value.trim();
@@ -657,49 +765,191 @@ function submitOrder(e) {
   const depositor = document.getElementById('f-depositor').value.trim() || name;
   const memo = document.getElementById('f-memo').value.trim();
 
-  lastOrderText = [
-    '[감성폰 아카이브 주문서]',
-    `기종: ${activeOrderProduct.product.name} (A급 · ${activeOrderProduct.capLabel})`,
-    `색상: ${activeOrderProduct.color.name}`,
-    `가격: ${activeOrderProduct.price.toLocaleString()}원`,
-    `이름: ${name}`,
-    `연락처: ${phone}`,
-    `주소: ${addr}`,
-    `입금자명: ${depositor}`,
-    memo ? `요청사항: ${memo}` : null
+  const payload = {
+    model: activeOrderProduct.product.name,
+    capacity: activeOrderProduct.capLabel,
+    color: activeOrderProduct.color.name,
+    price: activeOrderProduct.price,
+    name,
+    phone,
+    addr,
+    depositor,
+    memo
+  };
+
+  const { error } = await sb.from('orders').insert([{
+    status: '입금대기',
+    data: payload
+  }]);
+
+  btn.disabled = false;
+  btn.textContent = '주문 접수하기';
+
+  if (error) {
+    showToast('접수 중 오류가 났어요. 다시 시도해 주세요.');
+    return;
+  }
+
+  const summaryText = [
+    `기종: ${payload.model} (A급 · ${payload.capacity})`,
+    `색상: ${payload.color}`,
+    `가격: ${payload.price.toLocaleString()}원`,
+    `이름: ${payload.name}`,
+    `연락처: ${payload.phone}`,
+    `주소: ${payload.addr}`,
+    `입금자명: ${payload.depositor}`,
+    payload.memo ? `요청사항: ${payload.memo}` : null
   ].filter(Boolean).join('\n');
 
-  document.getElementById('result-text').textContent = lastOrderText;
+  document.getElementById('result-text').textContent = summaryText;
   document.getElementById('order-form').reset();
   closeOrderModal();
   document.getElementById('result-modal').classList.add('open');
 }
 
-function copyOrderText() {
-  if (!lastOrderText) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(lastOrderText).then(() => {
-      showToast('주문서가 복사되었어요!');
-    }).catch(fallbackCopy);
+async function initAuth() {
+  const { data } = await sb.auth.getSession();
+  currentSession = data.session;
+  updateAdminButton();
+}
+
+function updateAdminButton() {
+  const btn = document.getElementById('admin-btn');
+  if (currentSession) {
+    btn.textContent = '주문함';
+    btn.classList.add('logged-in');
   } else {
-    fallbackCopy();
+    btn.textContent = '관리자';
+    btn.classList.remove('logged-in');
   }
 }
 
-function fallbackCopy() {
-  const ta = document.createElement('textarea');
-  ta.value = lastOrderText;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.select();
-  try {
-    document.execCommand('copy');
-    showToast('주문서가 복사되었어요!');
-  } catch {
-    showToast('길게 눌러서 복사해 주세요');
+function openAdminGate() {
+  if (currentSession) {
+    showAdminView();
+  } else {
+    document.getElementById('login-modal').classList.add('open');
   }
-  document.body.removeChild(ta);
+}
+
+async function adminLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('login-submit-btn');
+  btn.disabled = true;
+  btn.textContent = '로그인 중...';
+
+  const email = document.getElementById('l-email').value.trim();
+  const password = document.getElementById('l-pw').value;
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+  btn.disabled = false;
+  btn.textContent = '로그인';
+
+  if (error) {
+    showToast('아이디 또는 비밀번호가 맞지 않아요.');
+    return;
+  }
+
+  currentSession = data.session;
+  document.getElementById('login-form').reset();
+  closeLoginModal();
+  updateAdminButton();
+  showAdminView();
+  showToast('관리자 로그인 완료!');
+}
+
+async function adminLogout() {
+  await sb.auth.signOut();
+  currentSession = null;
+  updateAdminButton();
+  backToShop();
+  showToast('로그아웃되었어요.');
+}
+
+function showAdminView() {
+  document.getElementById('view-shop').classList.add('hidden');
+  document.getElementById('view-admin').classList.remove('hidden');
+  document.getElementById('admin-email-label').textContent = currentSession?.user?.email || '';
+  loadOrders();
+}
+
+function backToShop() {
+  document.getElementById('view-admin').classList.add('hidden');
+  document.getElementById('view-shop').classList.remove('hidden');
+}
+
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str ?? '';
+  return d.innerHTML;
+}
+
+async function loadOrders() {
+  const listEl = document.getElementById('orders-list');
+  listEl.innerHTML = '<div class="empty-box">주문 내역 불러오는 중...</div>';
+
+  const { data, error } = await sb
+    .from('orders')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    listEl.innerHTML = '<div class="empty-box">주문을 불러오지 못했어요. 다시 로그인해 주세요.</div>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    listEl.innerHTML = '<div class="empty-box">아직 접수된 주문이 없어요.</div>';
+    return;
+  }
+
+  listEl.innerHTML = data.map(row => {
+    const o = row.data || {};
+    const status = row.status || '입금대기';
+    const cls = status === '입금대기' ? 'wait' : (status === '입금확인' ? 'paid' : 'done');
+    const d = new Date(row.created_at);
+    const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return `
+      <div class="order-item">
+        <div class="order-top">
+          <strong style="font-size:15px;">#${row.id} · ${esc(o.model)} ${esc(o.capacity)} · ${esc(o.color)} (${Number(o.price || 0).toLocaleString()}원)</strong>
+          <span class="status-pill ${cls}">${esc(status)}</span>
+        </div>
+        <div class="meta-lines">
+          <span>주문자: ${esc(o.name)} (${esc(o.phone)}) · 입금자: ${esc(o.depositor)}</span>
+          <span>주소: ${esc(o.addr)}</span>
+          ${o.memo ? `<span>메모: ${esc(o.memo)}</span>` : ''}
+          <span>접수: ${timeStr}</span>
+        </div>
+        <div class="order-actions">
+          <button type="button" class="btn-ghost" onclick="cycleStatus(${row.id}, '${esc(status)}')">상태 변경</button>
+          <button type="button" class="btn-danger" onclick="deleteOrder(${row.id})">삭제</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function cycleStatus(id, current) {
+  const next = current === '입금대기' ? '입금확인' : (current === '입금확인' ? '발송완료' : '입금대기');
+  const { error } = await sb.from('orders').update({ status: next }).eq('id', id);
+  if (error) {
+    showToast('상태 변경 실패');
+    return;
+  }
+  loadOrders();
+  showToast(`상태를 '${next}'로 바꿨어요`);
+}
+
+async function deleteOrder(id) {
+  const { error } = await sb.from('orders').delete().eq('id', id);
+  if (error) {
+    showToast('삭제 실패');
+    return;
+  }
+  loadOrders();
+  showToast('주문을 삭제했어요');
 }
 
 function showToast(msg) {
@@ -710,6 +960,7 @@ function showToast(msg) {
 }
 
 renderShop();
+initAuth();
 </script>
 </body>
 </html>
