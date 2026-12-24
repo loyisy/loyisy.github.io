@@ -1175,6 +1175,7 @@ function collapseReviews() {
 
 let selectedColors = {};
 let activeOrderProduct = null;
+let pendingOrderProdId = null;
 let currentSession = null;
 let authMode = 'login';
 let checkedAvailableId = null;
@@ -1260,6 +1261,14 @@ function pickColor(prodId, idx) {
 }
 
 function openOrder(prodId) {
+  if (!currentSession) {
+    pendingOrderProdId = prodId;
+    showToast('로그인 후 주문할 수 있어요!');
+    setAuthMode('login');
+    document.getElementById('auth-modal').classList.add('open');
+    return;
+  }
+  pendingOrderProdId = null;
   const p = PRODUCTS.find(x => x.id === prodId);
   if (!p) return;
   const colIdx = selectedColors[p.id] ?? 0;
@@ -1358,6 +1367,12 @@ async function checkDupId() {
 
 async function submitOrder(e) {
   e.preventDefault();
+  if (!currentSession) {
+    closeOrderModal();
+    showToast('로그인 후 주문할 수 있어요!');
+    openAccountGate();
+    return;
+  }
   if (!activeOrderProduct) return;
 
   const btn = document.getElementById('submit-order-btn');
@@ -1481,6 +1496,13 @@ async function handleAuth(e) {
     closeAuthModal();
     updateAccountButton();
     showToast('회원가입 & 로그인 완료!');
+    if (pendingOrderProdId) {
+      const pid = pendingOrderProdId;
+      pendingOrderProdId = null;
+      openOrder(pid);
+    } else if (!document.getElementById('view-orders').classList.contains('hidden')) {
+      showOrdersView();
+    }
   } else {
     btn.textContent = '로그인 중...';
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -1494,10 +1516,16 @@ async function handleAuth(e) {
     document.getElementById('auth-form').reset();
     closeAuthModal();
     updateAccountButton();
-    if (isAdmin()) {
+    if (pendingOrderProdId) {
+      const pid = pendingOrderProdId;
+      pendingOrderProdId = null;
+      openOrder(pid);
+      showToast('로그인 완료! 이어서 주문서를 작성해 주세요.');
+    } else if (isAdmin()) {
       showOrdersView();
       showToast('관리자 계정으로 로그인했어요!');
     } else {
+      if (!document.getElementById('view-orders').classList.contains('hidden')) showOrdersView();
       showToast('로그인 완료!');
     }
   }
