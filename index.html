@@ -277,21 +277,40 @@ html, body {
   cursor: not-allowed;
 }
 
-.soldout-tag {
+.soldout-circle {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  background: rgba(22, 22, 24, 0.82);
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: rgba(20, 20, 22, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 11px;
-  border-radius: 999px;
-  letter-spacing: -0.01em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  z-index: 2;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+
+.soldout-circle strong {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.soldout-circle span {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.88;
 }
 
 .card.is-soldout .card-visual svg {
-  opacity: 0.65;
+  opacity: 0.5;
 }
 
 .btn-ghost {
@@ -830,7 +849,7 @@ function renderShop() {
     card.className = `card${p.soldOut ? ' is-soldout' : ''}`;
     card.innerHTML = `
       <div class="card-visual">
-        ${p.soldOut ? '<span class="soldout-tag">매진 · 입고 중</span>' : ''}
+        ${p.soldOut ? '<div class="soldout-circle"><strong>매진</strong><span>입고 중</span></div>' : ''}
         ${phoneSVG(p.shape, col.hex, col.bezel)}
       </div>
       <div class="card-body">
