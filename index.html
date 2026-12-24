@@ -154,13 +154,23 @@ html, body {
 }
 
 .card-visual {
-  background: var(--surface-sub);
-  padding: 28px 16px 24px;
+  background: #FFFFFF;
+  padding: 18px 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  min-height: 196px;
+  min-height: 224px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-visual img {
+  max-width: 100%;
+  max-height: 192px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .card-body {
@@ -309,8 +319,8 @@ html, body {
   opacity: 0.88;
 }
 
-.card.is-soldout .card-visual svg {
-  opacity: 0.5;
+.card.is-soldout .card-visual img {
+  opacity: 0.45;
 }
 
 .btn-ghost {
@@ -761,10 +771,9 @@ const PRODUCTS = [
     capacity: '16GB',
     price: 109000,
     desc: '입문용 가성비 · 3.5mm 이어폰 단자와 빈티지 색감',
-    shape: 'round',
     colors: [
-      { name: '스페이스 그레이', hex: '#4A4B4F', bezel: '#1C1C1E' },
-      { name: '실버', hex: '#D8D9DC', bezel: '#F5F5F7' }
+      { name: '스페이스 그레이', hex: '#4A4B4F', img: 'images/6s-spacegray.jpg' },
+      { name: '실버', hex: '#D8D9DC', img: 'images/6s-silver.jpg' }
     ]
   },
   {
@@ -774,10 +783,9 @@ const PRODUCTS = [
     capacity: '32GB',
     price: 119000,
     desc: '넉넉한 사진 저장 · 3.5mm 이어폰 단자와 빈티지 색감',
-    shape: 'round',
     colors: [
-      { name: '스페이스 그레이', hex: '#4A4B4F', bezel: '#1C1C1E' },
-      { name: '실버', hex: '#D8D9DC', bezel: '#F5F5F7' }
+      { name: '스페이스 그레이', hex: '#4A4B4F', img: 'images/6s-spacegray.jpg' },
+      { name: '실버', hex: '#D8D9DC', img: 'images/6s-silver.jpg' }
     ]
   },
   {
@@ -787,11 +795,10 @@ const PRODUCTS = [
     capacity: '32GB',
     price: 125000,
     desc: '한 손에 들어오는 각진 바디 · 6s와 동일한 칩셋과 빈티지 색감',
-    shape: 'flat',
     soldOut: true,
     colors: [
-      { name: '스페이스 그레이', hex: '#4A4B4F', bezel: '#1C1C1E' },
-      { name: '실버', hex: '#D8D9DC', bezel: '#F5F5F7' }
+      { name: '스페이스 그레이', hex: '#4A4B4F', img: 'images/se1-spacegray.jpg' },
+      { name: '실버', hex: '#D8D9DC', img: 'images/se1-spacegray.jpg' }
     ]
   }
 ];
@@ -850,7 +857,7 @@ function renderShop() {
     card.innerHTML = `
       <div class="card-visual">
         ${p.soldOut ? '<div class="soldout-circle"><strong>매진</strong><span>입고 중</span></div>' : ''}
-        ${phoneSVG(p.shape, col.hex, col.bezel)}
+        <img src="${col.img}" alt="${p.name} ${col.name}">
       </div>
       <div class="card-body">
         <div class="model-row">
