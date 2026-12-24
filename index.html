@@ -910,9 +910,12 @@ html, body {
     <div class="grid" id="product-grid"></div>
 
     <section class="reviews-section" aria-label="구매 후기">
-      <div class="section-head">
-        <h2 class="section-title">실제 구매 후기</h2>
-        <div class="rating-summary"><strong>★ 4.9</strong> · 후기 57건</div>
+      <div class="section-head" style="flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h2 class="section-title">실제 구매 후기</h2>
+          <div class="rating-summary" id="rating-summary"><strong>★ 4.9</strong> · 후기 57건</div>
+        </div>
+        <button type="button" class="btn-ghost" onclick="openReviewModal()" style="font-size:13px; padding:7px 12px;">✍️ 후기 작성</button>
       </div>
       <div class="review-grid" id="review-grid"></div>
       <div style="text-align:center; margin-top:14px;" id="review-more-wrap"></div>
@@ -937,6 +940,43 @@ html, body {
     <div id="mypage-stats"></div>
     <div id="orders-list"></div>
   </section>
+</div>
+
+<!-- REVIEW WRITE MODAL -->
+<div class="sheet-backdrop" id="review-modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 class="sheet-title">구매 후기 작성</h3>
+      <button class="close-btn" onclick="closeReviewModal()" aria-label="닫기">×</button>
+    </div>
+    <form id="review-form" onsubmit="submitReview(event)">
+      <div class="field">
+        <label for="r-item">구매 상품</label>
+        <select id="r-item" style="width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:14px; background:var(--surface);">
+          <option value="iPhone 6s 32GB · 실버">iPhone 6s 32GB · 실버</option>
+          <option value="iPhone 6s 32GB · 스페이스 그레이">iPhone 6s 32GB · 스페이스 그레이</option>
+          <option value="iPhone 6s 16GB · 실버">iPhone 6s 16GB · 실버</option>
+          <option value="iPhone 6s 16GB · 스페이스 그레이">iPhone 6s 16GB · 스페이스 그레이</option>
+          <option value="iPhone SE 1st 32GB · 스페이스 그레이">iPhone SE 1st 32GB · 스페이스 그레이</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="r-stars">별점</label>
+        <select id="r-stars" style="width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:14px; background:var(--surface);">
+          <option value="5">★★★★★ (5점)</option>
+          <option value="4">★★★★☆ (4점)</option>
+          <option value="3">★★★☆☆ (3점)</option>
+          <option value="2">★★☆☆☆ (2점)</option>
+          <option value="1">★☆☆☆☆ (1점)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="r-text">후기 내용</label>
+        <textarea id="r-text" placeholder="제품 상태나 카메라 색감, 배송 후기 등을 자유롭게 적어 주세요!" required minlength="5"></textarea>
+      </div>
+      <button type="submit" class="btn-primary" id="submit-review-btn" style="width:100%;">후기 등록하기</button>
+    </form>
+  </div>
 </div>
 
 <!-- ORDER SHEET MODAL -->
@@ -1153,34 +1193,150 @@ const REVIEWS = [
 ];
 
 let visibleReviews = 6;
+let dbReviews = [];
+
+function maskName(str) {
+  const s = (str || '').trim();
+  if (!s) return '구매*자';
+  if (s.length <= 2) return s[0] + '*';
+  return s[0] + '*'.repeat(s.length - 2) + s[s.length - 1];
+}
+
+async function loadDbReviews() {
+  const { data, error } = await sb
+    .from('reviews')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (!error && data) {
+    dbReviews = data.map(r => {
+      const d = r.created_at ? new Date(r.created_at) : new Date();
+      const dateStr = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+      return {
+        id: r.id,
+        user_id: r.user_id,
+        author: r.author,
+        stars: r.stars,
+        date: dateStr,
+        item: r.item,
+        text: r.text,
+        isDb: true
+      };
+    });
+    renderReviews();
+  }
+}
+
+function getAllReviews() {
+  return [...dbReviews, ...REVIEWS];
+}
 
 function renderReviews() {
   const grid = document.getElementById('review-grid');
   const wrap = document.getElementById('review-more-wrap');
+  const summaryEl = document.getElementById('rating-summary');
   if (!grid) return;
-  const slice = REVIEWS.slice(0, visibleReviews);
-  grid.innerHTML = slice.map(r => `
-    <article class="review-card">
-      <div class="review-top">
-        <span class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
-        <span class="review-date">${r.date}</span>
-      </div>
-      <span class="review-tag">${r.item}</span>
-      <p class="review-text">${r.text}</p>
-      <div class="review-author">${r.author} · 구매 인증</div>
-    </article>
-  `).join('');
+
+  const all = getAllReviews();
+  const avg = all.length ? (all.reduce((acc, r) => acc + Number(r.stars || 5), 0) / all.length).toFixed(1) : '5.0';
+  if (summaryEl) {
+    summaryEl.innerHTML = `<strong>★ ${avg}</strong> · 후기 ${all.length}건`;
+  }
+
+  const slice = all.slice(0, visibleReviews);
+  const myUid = currentSession?.user?.id;
+  const admin = isAdmin();
+
+  grid.innerHTML = slice.map(r => {
+    const canDel = r.isDb && (admin || (myUid && r.user_id === myUid));
+    return `
+      <article class="review-card">
+        <div class="review-top">
+          <span class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
+          <span class="review-date">${esc(r.date)}</span>
+        </div>
+        <span class="review-tag">${esc(r.item)}</span>
+        <p class="review-text">${esc(r.text)}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div class="review-author">${esc(r.author)} · 구매 인증</div>
+          ${canDel ? `<button type="button" class="btn-mini" onclick="deleteReview(${r.id})">삭제</button>` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
   if (wrap) {
-    if (visibleReviews < REVIEWS.length) {
-      wrap.innerHTML = `<button type="button" class="btn-ghost" onclick="showMoreReviews()">후기 더보기 (${visibleReviews} / ${REVIEWS.length})</button>`;
+    if (visibleReviews < all.length) {
+      wrap.innerHTML = `<button type="button" class="btn-ghost" onclick="showMoreReviews()">후기 더보기 (${visibleReviews} / ${all.length})</button>`;
     } else {
       wrap.innerHTML = `<button type="button" class="btn-ghost" onclick="collapseReviews()">후기 접기</button>`;
     }
   }
 }
 
+function openReviewModal() {
+  if (!currentSession) {
+    showToast('로그인 후 후기를 작성할 수 있어요!');
+    setAuthMode('login');
+    document.getElementById('auth-modal').classList.add('open');
+    return;
+  }
+  document.getElementById('review-modal').classList.add('open');
+}
+
+function closeReviewModal() {
+  document.getElementById('review-modal').classList.remove('open');
+}
+
+async function submitReview(e) {
+  e.preventDefault();
+  if (!currentSession) {
+    closeReviewModal();
+    openAccountGate();
+    return;
+  }
+  const btn = document.getElementById('submit-review-btn');
+  btn.disabled = true;
+  btn.textContent = '등록 중...';
+
+  const item = document.getElementById('r-item').value;
+  const stars = Number(document.getElementById('r-stars').value);
+  const text = document.getElementById('r-text').value.trim();
+  const meta = currentSession.user?.user_metadata || {};
+  const author = maskName(meta.name || displayUserId(currentSession.user?.email));
+
+  const { error } = await sb.from('reviews').insert([{
+    user_id: currentSession.user.id,
+    author,
+    item,
+    stars,
+    text
+  }]);
+
+  btn.disabled = false;
+  btn.textContent = '후기 등록하기';
+
+  if (error) {
+    showToast('후기 등록에 실패했어요. 다시 시도해 주세요.');
+    return;
+  }
+
+  document.getElementById('review-form').reset();
+  closeReviewModal();
+  showToast('후기가 등록되었어요!');
+  await loadDbReviews();
+}
+
+async function deleteReview(id) {
+  const { error } = await sb.from('reviews').delete().eq('id', id);
+  if (error) {
+    showToast('후기 삭제 실패');
+    return;
+  }
+  showToast('후기를 삭제했어요.');
+  await loadDbReviews();
+}
+
 function showMoreReviews() {
-  visibleReviews = Math.min(REVIEWS.length, visibleReviews + 12);
+  visibleReviews = Math.min(getAllReviews().length, visibleReviews + 12);
   renderReviews();
 }
 
@@ -1890,6 +2046,7 @@ function showToast(msg) {
 
 renderShop();
 renderReviews();
+loadDbReviews();
 initAuth();
 </script>
 </body>
