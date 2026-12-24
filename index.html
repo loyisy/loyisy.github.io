@@ -92,21 +92,21 @@ html, body {
   margin-top: 3px;
 }
 
-.admin-trigger {
+.account-btn {
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--text-sub);
+  color: var(--text);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  padding: 8px 13px;
+  padding: 8px 14px;
   min-height: 38px;
   border-radius: 999px;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.admin-trigger.logged-in {
+.account-btn.is-admin {
   color: var(--accent);
   border-color: var(--accent);
 }
@@ -367,6 +367,34 @@ html, body {
   cursor: pointer;
 }
 
+.auth-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--surface-sub);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.auth-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
 .order-summary {
   background: var(--surface-sub);
   border-radius: 14px;
@@ -419,7 +447,7 @@ html, body {
   border: 1px solid var(--border);
 }
 
-/* Admin View */
+/* Orders View */
 .admin-bar {
   display: flex;
   align-items: center;
@@ -427,6 +455,18 @@ html, body {
   gap: 10px;
   margin-bottom: 16px;
   flex-wrap: wrap;
+}
+
+.admin-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(0, 102, 204, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
 }
 
 .order-item {
@@ -515,30 +555,30 @@ html, body {
       <h1 class="brand-title">감성폰 아카이브</h1>
       <div class="brand-sub">레트로 아이폰 검수 완료 · 주문 접수</div>
     </div>
-    <button type="button" class="admin-trigger" id="admin-btn" onclick="openAdminGate()">관리자</button>
+    <button type="button" class="account-btn" id="account-btn" onclick="openAccountGate()">로그인 / 가입</button>
   </header>
 
   <!-- STORE VIEW -->
   <main id="view-shop">
     <div class="notice-bar">
-      <span><strong>주문 안내</strong> · 용량과 색상을 선택하고 주문서를 접수해 주세요.</span>
+      <span><strong>주문 안내</strong> · 기종과 색상을 고른 뒤 주문서를 접수해 주세요.</span>
       <span>기본 구성: 충전 케이블 + 투명 케이스</span>
     </div>
 
     <div class="grid" id="product-grid"></div>
   </main>
 
-  <!-- ADMIN VIEW (Logged-in Admin Only) -->
-  <section id="view-admin" class="hidden">
+  <!-- ORDERS VIEW (User sees own orders / Admin sees all orders) -->
+  <section id="view-orders" class="hidden">
     <div class="admin-bar">
       <div>
-        <h2 style="margin:0; font-size:18px;">관리자 주문함</h2>
-        <div style="font-size:12px; color:var(--text-sub);" id="admin-email-label"></div>
+        <h2 style="margin:0; font-size:18px;" id="orders-view-title">내 주문 내역</h2>
+        <div style="font-size:12px; color:var(--text-sub);" id="user-id-label"></div>
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-ghost" onclick="loadOrders()">새로고침</button>
         <button type="button" class="btn-ghost" onclick="backToShop()">스토어로</button>
-        <button type="button" class="btn-danger" onclick="adminLogout()">로그아웃</button>
+        <button type="button" class="btn-danger" onclick="logoutUser()">로그아웃</button>
       </div>
     </div>
     <div id="orders-list"></div>
@@ -586,29 +626,33 @@ html, body {
       <h3 class="sheet-title">주문 접수 완료!</h3>
       <button class="close-btn" onclick="closeResultModal()" aria-label="닫기">×</button>
     </div>
-    <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px;">주문이 정상적으로 접수되었어요. 판매자가 확인 후 연락드릴게요.</p>
+    <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px;">주문이 정상적으로 접수되었어요. 확인 후 연락드릴게요.</p>
     <div class="result-box" id="result-text"></div>
     <button type="button" class="btn-primary" style="width: 100%;" onclick="closeResultModal()">확인</button>
   </div>
 </div>
 
-<!-- ADMIN LOGIN MODAL -->
-<div class="sheet-backdrop" id="login-modal">
+<!-- AUTH MODAL (Login & Sign Up) -->
+<div class="sheet-backdrop" id="auth-modal">
   <div class="sheet">
     <div class="sheet-head">
-      <h3 class="sheet-title">관리자 로그인</h3>
-      <button class="close-btn" onclick="closeLoginModal()" aria-label="닫기">×</button>
+      <h3 class="sheet-title" id="auth-modal-title">로그인</h3>
+      <button class="close-btn" onclick="closeAuthModal()" aria-label="닫기">×</button>
     </div>
-    <form id="login-form" onsubmit="adminLogin(event)">
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tab-login" onclick="setAuthMode('login')">로그인</button>
+      <button type="button" class="auth-tab" id="tab-signup" onclick="setAuthMode('signup')">회원가입</button>
+    </div>
+    <form id="auth-form" onsubmit="handleAuth(event)">
       <div class="field">
-        <label for="l-email">관리자 아이디 (이메일)</label>
-        <input id="l-email" type="email" placeholder="admin@loyisy.shop" required>
+        <label for="a-id">아이디</label>
+        <input id="a-id" type="text" placeholder="아이디 입력" autocomplete="username" required>
       </div>
       <div class="field">
-        <label for="l-pw">비밀번호</label>
-        <input id="l-pw" type="password" placeholder="비밀번호 입력" required>
+        <label for="a-pw">비밀번호</label>
+        <input id="a-pw" type="password" placeholder="6자 이상 입력" autocomplete="current-password" required>
       </div>
-      <button type="submit" class="btn-primary" id="login-submit-btn" style="width: 100%; margin-top: 6px;">로그인</button>
+      <button type="submit" class="btn-primary" id="auth-submit-btn" style="width: 100%; margin-top: 6px;">로그인</button>
     </form>
   </div>
 </div>
@@ -618,31 +662,57 @@ html, body {
 <script>
 const SUPABASE_URL = 'https://vjozdkvcxthgrwtvujhn.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_aSRnuTMBt4EEQv7k8AUbQQ_AttyOy5S';
+const ADMIN_EMAIL = 'wooyoung0911@gamsung.shop';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const PRODUCTS = [
   {
-    id: 'p_6s',
+    id: 'p_6s_16',
     name: 'iPhone 6s',
-    desc: '3.5mm 이어폰 단자와 부드러운 빈티지 색감 · 용량 선택 가능',
+    cap: '16GB · A급',
+    capacity: '16GB',
+    price: 109000,
+    desc: '입문용 가성비 · 3.5mm 이어폰 단자와 빈티지 색감',
     shape: 'round',
-    soldOut: false,
-    capacities: [
-      { label: '16GB', price: 109000 },
-      { label: '32GB', price: 119000 }
-    ],
     colors: [
       { name: '스페이스 그레이', hex: '#4A4B4F', bezel: '#1C1C1E' },
-      { name: '실버', hex: '#D8D9DC', bezel: '#F5F5F7' },
-      { name: '로즈골드', hex: '#E3B9B5', bezel: '#F5F5F7' }
+      { name: '실버', hex: '#D8D9DC', bezel: '#F5F5F7' }
+    ]
+  },
+  {
+    id: 'p_6s_32',
+    name: 'iPhone 6s',
+    cap: '32GB · A급',
+    capacity: '32GB',
+    price: 119000,
+    desc: '넉넉한 사진 저장 · 3.5mm 이어폰 단자와 빈티지 색감',
+    shape: 'round',
+    colors: [
+      { name: '스페이스 그레이', hex: '#4A4B4F', bezel: '#1C1C1E' },
+      { name: '실버', hex: '#D8D9DC', bezel: '#F5F5F7' }
     ]
   }
 ];
 
 let selectedColors = {};
-let selectedCaps = {};
 let activeOrderProduct = null;
 let currentSession = null;
+let authMode = 'login';
+
+function isAdmin() {
+  return currentSession?.user?.email?.toLowerCase() === ADMIN_EMAIL;
+}
+
+function toEmail(rawId) {
+  const s = rawId.trim().toLowerCase();
+  if (s.includes('@')) return s;
+  return `${s}@gamsung.shop`;
+}
+
+function displayUserId(email) {
+  if (!email) return '';
+  return email.endsWith('@gamsung.shop') ? email.replace('@gamsung.shop', '') : email;
+}
 
 function phoneSVG(shape, bodyHex, bezelHex) {
   const rx = shape === 'flat' ? 10 : 16;
@@ -671,8 +741,6 @@ function renderShop() {
   PRODUCTS.forEach(p => {
     const colIdx = selectedColors[p.id] ?? 0;
     const col = p.colors[colIdx] || p.colors[0];
-    const capIdx = selectedCaps[p.id] ?? 0;
-    const capObj = p.capacities[capIdx];
 
     const card = document.createElement('article');
     card.className = 'card';
@@ -683,16 +751,9 @@ function renderShop() {
       <div class="card-body">
         <div class="model-row">
           <h2 class="model-name">${p.name}</h2>
-          <span class="model-cap">A급 · ${capObj.label}</span>
+          <span class="model-cap">${p.cap}</span>
         </div>
         <p class="model-desc">${p.desc}</p>
-        <div class="swatch-row">
-          ${p.capacities.map((cp, idx) => `
-            <button type="button" class="swatch-btn ${idx === capIdx ? 'selected' : ''}" onclick="pickCap('${p.id}', ${idx})">
-              ${cp.label} · ${cp.price.toLocaleString()}원
-            </button>
-          `).join('')}
-        </div>
         <div class="swatch-row">
           ${p.colors.map((c, idx) => `
             <button type="button" class="swatch-btn ${idx === colIdx ? 'selected' : ''}" onclick="pickColor('${p.id}', ${idx})">
@@ -701,7 +762,7 @@ function renderShop() {
           `).join('')}
         </div>
         <div class="price-row">
-          <div class="price">${capObj.price.toLocaleString()}원</div>
+          <div class="price">${p.price.toLocaleString()}원</div>
           <button type="button" class="btn-primary" onclick="openOrder('${p.id}')">주문하기</button>
         </div>
       </div>
@@ -715,26 +776,19 @@ function pickColor(prodId, idx) {
   renderShop();
 }
 
-function pickCap(prodId, idx) {
-  selectedCaps[prodId] = idx;
-  renderShop();
-}
-
 function openOrder(prodId) {
   const p = PRODUCTS.find(x => x.id === prodId);
   if (!p) return;
   const colIdx = selectedColors[p.id] ?? 0;
   const col = p.colors[colIdx] || p.colors[0];
-  const capIdx = selectedCaps[p.id] ?? 0;
-  const capObj = p.capacities[capIdx];
-  activeOrderProduct = { product: p, color: col, capLabel: capObj.label, price: capObj.price };
+  activeOrderProduct = { product: p, color: col };
 
   document.getElementById('order-summary').innerHTML = `
     <div>
-      <div style="font-weight:700; font-size:15px;">${p.name} (${capObj.label} · ${col.name})</div>
+      <div style="font-weight:700; font-size:15px;">${p.name} (${p.capacity} · ${col.name})</div>
       <div style="font-size:13px; color:var(--text-sub);">A급 · 기본 구성 포함</div>
     </div>
-    <div style="font-family:'Barlow Condensed',sans-serif; font-size:21px; font-weight:700;">${capObj.price.toLocaleString()}원</div>
+    <div style="font-family:'Barlow Condensed',sans-serif; font-size:21px; font-weight:700;">${p.price.toLocaleString()}원</div>
   `;
   document.getElementById('order-modal').classList.add('open');
 }
@@ -747,8 +801,16 @@ function closeResultModal() {
   document.getElementById('result-modal').classList.remove('open');
 }
 
-function closeLoginModal() {
-  document.getElementById('login-modal').classList.remove('open');
+function closeAuthModal() {
+  document.getElementById('auth-modal').classList.remove('open');
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+  document.getElementById('auth-modal-title').textContent = mode === 'login' ? '로그인' : '회원가입';
+  document.getElementById('auth-submit-btn').textContent = mode === 'login' ? '로그인' : '회원가입 완료';
 }
 
 async function submitOrder(e) {
@@ -767,9 +829,9 @@ async function submitOrder(e) {
 
   const payload = {
     model: activeOrderProduct.product.name,
-    capacity: activeOrderProduct.capLabel,
+    capacity: activeOrderProduct.product.capacity,
     color: activeOrderProduct.color.name,
-    price: activeOrderProduct.price,
+    price: activeOrderProduct.product.price,
     name,
     phone,
     addr,
@@ -777,10 +839,13 @@ async function submitOrder(e) {
     memo
   };
 
-  const { error } = await sb.from('orders').insert([{
+  const rowToInsert = {
     status: '입금대기',
-    data: payload
-  }]);
+    data: payload,
+    user_id: currentSession?.user?.id || null
+  };
+
+  const { error } = await sb.from('orders').insert([rowToInsert]);
 
   btn.disabled = false;
   btn.textContent = '주문 접수하기';
@@ -791,7 +856,7 @@ async function submitOrder(e) {
   }
 
   const summaryText = [
-    `기종: ${payload.model} (A급 · ${payload.capacity})`,
+    `기종: ${payload.model} (${payload.capacity} · A급)`,
     `색상: ${payload.color}`,
     `가격: ${payload.price.toLocaleString()}원`,
     `이름: ${payload.name}`,
@@ -810,72 +875,98 @@ async function submitOrder(e) {
 async function initAuth() {
   const { data } = await sb.auth.getSession();
   currentSession = data.session;
-  updateAdminButton();
+  updateAccountButton();
 }
 
-function updateAdminButton() {
-  const btn = document.getElementById('admin-btn');
-  if (currentSession) {
-    btn.textContent = '주문함';
-    btn.classList.add('logged-in');
+function updateAccountButton() {
+  const btn = document.getElementById('account-btn');
+  if (!currentSession) {
+    btn.textContent = '로그인 / 가입';
+    btn.classList.remove('is-admin');
+  } else if (isAdmin()) {
+    btn.textContent = '관리자 주문함';
+    btn.classList.add('is-admin');
   } else {
-    btn.textContent = '관리자';
-    btn.classList.remove('logged-in');
+    btn.textContent = `${displayUserId(currentSession.user.email)} · 내 주문`;
+    btn.classList.remove('is-admin');
   }
 }
 
-function openAdminGate() {
+function openAccountGate() {
   if (currentSession) {
-    showAdminView();
+    showOrdersView();
   } else {
-    document.getElementById('login-modal').classList.add('open');
+    setAuthMode('login');
+    document.getElementById('auth-modal').classList.add('open');
   }
 }
 
-async function adminLogin(e) {
+async function handleAuth(e) {
   e.preventDefault();
-  const btn = document.getElementById('login-submit-btn');
+  const btn = document.getElementById('auth-submit-btn');
   btn.disabled = true;
-  btn.textContent = '로그인 중...';
 
-  const email = document.getElementById('l-email').value.trim();
-  const password = document.getElementById('l-pw').value;
+  const rawId = document.getElementById('a-id').value;
+  const email = toEmail(rawId);
+  const password = document.getElementById('a-pw').value;
 
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
-
-  btn.disabled = false;
-  btn.textContent = '로그인';
-
-  if (error) {
-    showToast('아이디 또는 비밀번호가 맞지 않아요.');
-    return;
+  if (authMode === 'signup') {
+    btn.textContent = '가입 중...';
+    const { data, error } = await sb.auth.signUp({ email, password });
+    btn.disabled = false;
+    btn.textContent = '회원가입 완료';
+    if (error) {
+      showToast(error.message.includes('already') ? '이미 있는 아이디예요.' : '가입 실패 (비번 6자 이상 확인)');
+      return;
+    }
+    currentSession = data.session;
+    document.getElementById('auth-form').reset();
+    closeAuthModal();
+    updateAccountButton();
+    showToast('회원가입 & 로그인 완료!');
+  } else {
+    btn.textContent = '로그인 중...';
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    btn.disabled = false;
+    btn.textContent = '로그인';
+    if (error) {
+      showToast('아이디 또는 비밀번호가 맞지 않아요.');
+      return;
+    }
+    currentSession = data.session;
+    document.getElementById('auth-form').reset();
+    closeAuthModal();
+    updateAccountButton();
+    if (isAdmin()) {
+      showOrdersView();
+      showToast('관리자 계정으로 로그인했어요!');
+    } else {
+      showToast('로그인 완료!');
+    }
   }
-
-  currentSession = data.session;
-  document.getElementById('login-form').reset();
-  closeLoginModal();
-  updateAdminButton();
-  showAdminView();
-  showToast('관리자 로그인 완료!');
 }
 
-async function adminLogout() {
+async function logoutUser() {
   await sb.auth.signOut();
   currentSession = null;
-  updateAdminButton();
+  updateAccountButton();
   backToShop();
   showToast('로그아웃되었어요.');
 }
 
-function showAdminView() {
+function showOrdersView() {
   document.getElementById('view-shop').classList.add('hidden');
-  document.getElementById('view-admin').classList.remove('hidden');
-  document.getElementById('admin-email-label').textContent = currentSession?.user?.email || '';
+  document.getElementById('view-orders').classList.remove('hidden');
+  const admin = isAdmin();
+  document.getElementById('orders-view-title').innerHTML = admin
+    ? '전체 주문 관리 <span class="admin-badge">ADMIN</span>'
+    : '내 주문 내역';
+  document.getElementById('user-id-label').textContent = `계정: ${displayUserId(currentSession?.user?.email)}`;
   loadOrders();
 }
 
 function backToShop() {
-  document.getElementById('view-admin').classList.add('hidden');
+  document.getElementById('view-orders').classList.add('hidden');
   document.getElementById('view-shop').classList.remove('hidden');
 }
 
@@ -895,7 +986,7 @@ async function loadOrders() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    listEl.innerHTML = '<div class="empty-box">주문을 불러오지 못했어요. 다시 로그인해 주세요.</div>';
+    listEl.innerHTML = '<div class="empty-box">주문을 불러오지 못했어요.</div>';
     return;
   }
 
@@ -904,6 +995,7 @@ async function loadOrders() {
     return;
   }
 
+  const admin = isAdmin();
   listEl.innerHTML = data.map(row => {
     const o = row.data || {};
     const status = row.status || '입금대기';
@@ -922,16 +1014,18 @@ async function loadOrders() {
           ${o.memo ? `<span>메모: ${esc(o.memo)}</span>` : ''}
           <span>접수: ${timeStr}</span>
         </div>
+        ${admin ? `
         <div class="order-actions">
           <button type="button" class="btn-ghost" onclick="cycleStatus(${row.id}, '${esc(status)}')">상태 변경</button>
           <button type="button" class="btn-danger" onclick="deleteOrder(${row.id})">삭제</button>
-        </div>
+        </div>` : ''}
       </div>
     `;
   }).join('');
 }
 
 async function cycleStatus(id, current) {
+  if (!isAdmin()) return;
   const next = current === '입금대기' ? '입금확인' : (current === '입금확인' ? '발송완료' : '입금대기');
   const { error } = await sb.from('orders').update({ status: next }).eq('id', id);
   if (error) {
@@ -943,6 +1037,7 @@ async function cycleStatus(id, current) {
 }
 
 async function deleteOrder(id) {
+  if (!isAdmin()) return;
   const { error } = await sb.from('orders').delete().eq('id', id);
   if (error) {
     showToast('삭제 실패');
