@@ -1059,7 +1059,7 @@ html, body {
       <div class="tracking-box" style="margin: 0 0 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <div style="font-size:13px; line-height:1.45;">
           <div style="font-weight:700; color:var(--text);">입금 계좌 (무통장 입금)</div>
-          <div>토스뱅크 <strong>100145953383</strong> · 예금주 한우영</div>
+          <div>토스뱅크 <strong>100145953383</strong> · 예금주 한*영</div>
         </div>
         <button type="button" class="btn-mini" onclick="copyBankAccount()">계좌 복사</button>
       </div>
@@ -1079,7 +1079,7 @@ html, body {
     <div class="tracking-box" style="margin: 0 0 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
       <div style="font-size:13px; line-height:1.5;">
         <div style="font-weight:700; color:var(--text);" id="result-pay-amount">입금 금액: -</div>
-        <div>토스뱅크 <strong>100145953383</strong> · 예금주 한우영</div>
+        <div>토스뱅크 <strong>100145953383</strong> · 예금주 한*영</div>
       </div>
       <button type="button" class="btn-mini" onclick="copyBankAccount()">계좌 복사</button>
     </div>
@@ -1145,7 +1145,8 @@ const PRODUCTS = [
     name: 'iPhone 6s',
     cap: '16GB · A급',
     capacity: '16GB',
-    price: 109000,
+    originalPrice: 109000,
+    price: 99000,
     desc: '입문용 가성비 · 3.5mm 이어폰 단자와 빈티지 색감',
     soldOut: true,
     colors: [
@@ -1158,7 +1159,8 @@ const PRODUCTS = [
     name: 'iPhone 6s',
     cap: '32GB · A급',
     capacity: '32GB',
-    price: 119000,
+    originalPrice: 119000,
+    price: 109000,
     desc: '넉넉한 사진 저장 · 3.5mm 이어폰 단자와 빈티지 색감',
     colors: [
       { name: '스페이스 그레이', hex: '#4A4B4F', img: 'images/6s-spacegray.jpg', soldOut: true },
@@ -1170,7 +1172,8 @@ const PRODUCTS = [
     name: 'iPhone SE 1st',
     cap: '32GB · A급',
     capacity: '32GB',
-    price: 125000,
+    originalPrice: 125000,
+    price: 115000,
     desc: '한 손에 들어오는 각진 바디 · 6s와 동일한 칩셋과 빈티지 색감',
     soldOut: true,
     colors: [
@@ -1467,7 +1470,13 @@ function renderShop() {
           `).join('')}
         </div>
         <div class="price-row">
-          <div class="price">${p.price.toLocaleString()}원</div>
+          <div>
+            ${p.originalPrice ? `<div style="font-size:12px; color:var(--text-sub); text-decoration:line-through; margin-bottom:2px;">${p.originalPrice.toLocaleString()}원</div>` : ''}
+            <div class="price" style="display:flex; align-items:baseline; gap:6px;">
+              ${p.originalPrice ? `<span style="color:#E53935; font-weight:800; font-size:20px;">${Math.round((1 - p.price / p.originalPrice) * 100)}%</span>` : ''}
+              <span>${p.price.toLocaleString()}원</span>
+            </div>
+          </div>
           ${isOut
             ? '<button type="button" class="btn-primary" disabled>매진 · 입고 중</button>'
             : `<button type="button" class="btn-primary" onclick="openOrder('${p.id}')">주문하기</button>`}
@@ -1508,7 +1517,12 @@ function openOrder(prodId) {
       <div style="font-weight:700; font-size:15px;">${p.name} (${p.capacity} · ${col.name})</div>
       <div style="font-size:13px; color:var(--text-sub);">A급 · 검수 완료</div>
     </div>
-    <div style="font-family:'Barlow Condensed',sans-serif; font-size:21px; font-weight:700;">${p.price.toLocaleString()}원</div>
+    <div style="text-align:right;">
+      ${p.originalPrice ? `<div style="font-size:12px; color:var(--text-sub); text-decoration:line-through;">${p.originalPrice.toLocaleString()}원</div>` : ''}
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:21px; font-weight:700;">
+        ${p.originalPrice ? `<span style="color:#E53935; margin-right:5px;">${Math.round((1 - p.price / p.originalPrice) * 100)}%</span>` : ''}${p.price.toLocaleString()}원
+      </div>
+    </div>
   `;
   const meta = currentSession?.user?.user_metadata;
   if (meta) {
@@ -2227,7 +2241,7 @@ async function loadOrders() {
         </div>` : `
         <div class="tracking-box" style="color:var(--text-sub);">
           ${status === '입금대기' ? `
-          <span>💳 토스뱅크 <strong>100145953383</strong> (한우영) · 입금 확인 후 발송</span>
+          <span>💳 토스뱅크 <strong>100145953383</strong> (한*영) · 입금 확인 후 발송</span>
           <button type="button" class="btn-mini" onclick="copyBankAccount()">계좌 복사</button>` : `
           <span>📦 배송 준비 중 · 곧 운송장 번호가 등록돼요.</span>`}
         </div>`}
