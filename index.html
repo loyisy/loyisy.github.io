@@ -1059,6 +1059,7 @@ const PRODUCTS = [
     capacity: '16GB',
     price: 109000,
     desc: '입문용 가성비 · 3.5mm 이어폰 단자와 빈티지 색감',
+    soldOut: true,
     colors: [
       { name: '스페이스 그레이', hex: '#4A4B4F', img: 'images/6s-spacegray.jpg' },
       { name: '실버', hex: '#D8D9DC', img: 'images/6s-silver.jpg' }
@@ -1072,7 +1073,7 @@ const PRODUCTS = [
     price: 119000,
     desc: '넉넉한 사진 저장 · 3.5mm 이어폰 단자와 빈티지 색감',
     colors: [
-      { name: '스페이스 그레이', hex: '#4A4B4F', img: 'images/6s-spacegray.jpg' },
+      { name: '스페이스 그레이', hex: '#4A4B4F', img: 'images/6s-spacegray.jpg', soldOut: true },
       { name: '실버', hex: '#D8D9DC', img: 'images/6s-silver.jpg' }
     ]
   },
@@ -1236,14 +1237,16 @@ function renderShop() {
   grid.innerHTML = '';
 
   PRODUCTS.forEach(p => {
-    const colIdx = selectedColors[p.id] ?? 0;
+    const defaultIdx = Math.max(0, p.colors.findIndex(c => !c.soldOut));
+    const colIdx = selectedColors[p.id] ?? defaultIdx;
     const col = p.colors[colIdx] || p.colors[0];
+    const isOut = Boolean(p.soldOut || col.soldOut);
 
     const card = document.createElement('article');
-    card.className = `card${p.soldOut ? ' is-soldout' : ''}`;
+    card.className = `card${isOut ? ' is-soldout' : ''}`;
     card.innerHTML = `
       <div class="card-visual">
-        ${p.soldOut ? '<div class="soldout-circle"><strong>매진</strong><span>입고 중</span></div>' : ''}
+        ${isOut ? '<div class="soldout-circle"><strong>매진</strong><span>입고 중</span></div>' : ''}
         <img src="${col.img}" alt="${p.name} ${col.name}">
       </div>
       <div class="card-body">
@@ -1255,13 +1258,13 @@ function renderShop() {
         <div class="swatch-row">
           ${p.colors.map((c, idx) => `
             <button type="button" class="swatch-btn ${idx === colIdx ? 'selected' : ''}" onclick="pickColor('${p.id}', ${idx})">
-              <span class="dot" style="background:${c.hex}"></span>${c.name}
+              <span class="dot" style="background:${c.hex}"></span>${c.name}${!p.soldOut && c.soldOut ? ' (매진)' : ''}
             </button>
           `).join('')}
         </div>
         <div class="price-row">
           <div class="price">${p.price.toLocaleString()}원</div>
-          ${p.soldOut
+          ${isOut
             ? '<button type="button" class="btn-primary" disabled>매진 · 입고 중</button>'
             : `<button type="button" class="btn-primary" onclick="openOrder('${p.id}')">주문하기</button>`}
         </div>
@@ -1277,6 +1280,15 @@ function pickColor(prodId, idx) {
 }
 
 function openOrder(prodId) {
+  const p = PRODUCTS.find(x => x.id === prodId);
+  if (!p) return;
+  const defaultIdx = Math.max(0, p.colors.findIndex(c => !c.soldOut));
+  const colIdx = selectedColors[p.id] ?? defaultIdx;
+  const col = p.colors[colIdx] || p.colors[0];
+  if (p.soldOut || col.soldOut) {
+    showToast('현재 매진된 상품/색상이에요.');
+    return;
+  }
   if (!currentSession) {
     pendingOrderProdId = prodId;
     showToast('로그인 후 주문할 수 있어요!');
@@ -1285,10 +1297,6 @@ function openOrder(prodId) {
     return;
   }
   pendingOrderProdId = null;
-  const p = PRODUCTS.find(x => x.id === prodId);
-  if (!p) return;
-  const colIdx = selectedColors[p.id] ?? 0;
-  const col = p.colors[colIdx] || p.colors[0];
   activeOrderProduct = { product: p, color: col };
 
   document.getElementById('order-summary').innerHTML = `
