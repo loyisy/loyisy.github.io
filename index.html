@@ -2217,7 +2217,7 @@ async function loadOrders() {
     return `
       <div class="order-item">
         <div class="order-top">
-          <strong style="font-size:15px;">#${row.id} · ${esc(o.model)} ${esc(o.capacity)} · ${esc(o.color)} (${Number(o.price || 0).toLocaleString()}원)</strong>
+          <strong style="font-size:15px;">#${Number(row.id) + 120} · ${esc(o.model)} ${esc(o.capacity)} · ${esc(o.color)} (${Number(o.price || 0).toLocaleString()}원)</strong>
           <span class="status-pill ${cls}">${esc(status)}</span>
         </div>
         <div class="delivery-steps">
